@@ -97,9 +97,9 @@ export default function DashboardClient({
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
         <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
+          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base text-hero-pos">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
           <p>
-            <span className="text-on-hero-mute">Saiu </span><b className="text-base">{brl(expense)}</b>
+            <span className="text-on-hero-mute">Saiu </span><b className="text-base text-hero-neg">{brl(expense)}</b>
             {delta !== null && (
               <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${delta > 0 ? "bg-neg/15 text-neg" : "bg-hero-chip text-on-hero"}`}>
                 {delta > 0 ? "+" : "−"}{Math.abs(Math.round(delta))}% sobre o mês anterior
@@ -110,7 +110,7 @@ export default function DashboardClient({
       </section>
 
       <div className="@container"><div className="grid gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3">
-        <section className="card flex min-w-0 flex-col p-5">
+        <section data-tour="para-onde" className="card flex min-w-0 flex-col p-5">
           <h2 className="mb-4 text-xl font-bold">Para onde foi</h2>
           {slices.length === 0 ? (
             <p className="text-mute">Nenhum gasto neste mês. Toque em Lançar para adicionar.</p>
@@ -216,7 +216,7 @@ export default function DashboardClient({
 
       {(pending.length > 0 || alerts.length > 0) && (
         <div className="grid gap-5 max-md:order-first md:contents">
-          {pending.length > 0 && <div className={alerts.length > 0 ? "@2xl:col-span-2" : "@2xl:col-span-2 @5xl:col-span-3"}><PendingBills rows={pending} month={month} /></div>}
+          {pending.length > 0 && <div data-tour="contas-pagar" className={alerts.length > 0 ? "@2xl:col-span-2" : "@2xl:col-span-2 @5xl:col-span-3"}><PendingBills rows={pending} month={month} /></div>}
 
           {alerts.length > 0 && (
             <section className="card p-5 @2xl:col-span-2 @5xl:col-span-1">

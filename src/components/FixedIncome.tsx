@@ -1,9 +1,8 @@
 "use client";
 import { useState, useTransition } from "react";
 import { saveFixedIncome } from "@/app/actions";
-import { brl, moneyFromNumber } from "@/lib/format";
-import { parseAmount } from "@/lib/parse";
-import { MoneyInput } from "./Fields";
+import { brl } from "@/lib/format";
+import { sumExpression } from "@/lib/sum";
 
 type Kind = "salary" | "benefit";
 const ROWS: { kind: Kind; emoji: string; title: string; hint: string }[] = [
@@ -17,10 +16,12 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const values: Record<Kind, number> = { salary, benefit };
+  const total = sumExpression(val);
 
   const save = (kind: Kind) =>
     start(async () => {
-      const v = parseAmount(val) ?? 0;
+      const v = sumExpression(val);
+      if (v === null || v < 0) return setMsg("Não entendi essa conta. Use números separados por +, como 3982 + 4414.");
       const r = await saveFixedIncome(kind, v);
       if (r.ok) { setMsg(null); setEditing(null); } else setMsg(r.error);
     });
@@ -41,7 +42,13 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
             </div>
             {editing === r.kind ? (
               <div className="mt-2 grid gap-2">
-                <MoneyInput className="input" placeholder={r.title} value={val} onChange={setVal} autoFocus aria-label={r.title} />
+                <div className="flex gap-2">
+                  <input className="input min-w-0 flex-1" placeholder="Ex.: 3982 + 4414" value={val} onChange={(e) => setVal(e.target.value)} autoFocus aria-label={r.title} autoComplete="off" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(r.kind); } }} />
+                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-bold" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
+                </div>
+                <p className="text-sm text-mute">
+                  {val.trim() === "" ? "Some os valores dos dois com +, e o total é calculado." : total === null ? "Continue digitando…" : <>Total: <b className="text-ink">{brl(total)}</b></>}
+                </p>
                 <div className="flex gap-2">
                   <button className="btn-ghost" disabled={pending} onClick={() => setEditing(null)}>Cancelar</button>
                   <button className="btn flex-1" disabled={pending} onClick={() => save(r.kind)}>Salvar</button>
@@ -49,7 +56,7 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
               </div>
             ) : (
               <div className="-ml-3 mt-1">
-                <button className="btn-ghost px-2 text-sm" onClick={() => { setVal(moneyFromNumber(values[r.kind])); setMsg(null); setEditing(r.kind); }}>
+                <button className="btn-ghost px-2 text-sm" onClick={() => { setVal(values[r.kind] > 0 ? String(values[r.kind]).replace(".", ",") : ""); setMsg(null); setEditing(r.kind); }}>
                   {values[r.kind] > 0 ? "Editar valor" : "Definir valor"}
                 </button>
               </div>

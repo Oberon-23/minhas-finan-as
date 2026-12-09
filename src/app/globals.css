@@ -21,6 +21,8 @@
   --color-hero-chip: rgba(35, 29, 20, 0.07);
   --color-hero-track: rgba(35, 29, 20, 0.13);
   --color-hero-accent: #231d14;
+  --color-hero-pos: #07744a;
+  --color-hero-neg: #b5243b;
   --color-hero-bar: #231d14;
   --color-cobalt: #2a46f5;
   --color-coral: #ff4f72;
@@ -54,6 +56,8 @@ html.dark {
   --color-hero-chip: rgba(255, 255, 255, 0.07);
   --color-hero-track: rgba(255, 255, 255, 0.15);
   --color-hero-accent: #f2dba8;
+  --color-hero-pos: #3fd29a;
+  --color-hero-neg: #ff6f80;
   --color-hero-bar: #f2dba8;
   --color-sun-ink: #ffe28a;
   color-scheme: dark;
