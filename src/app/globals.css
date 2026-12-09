@@ -94,7 +94,7 @@ option { background: var(--color-surface); }
   button:not(:disabled), a[href], summary, [role="tab"], [role="button"] { cursor: pointer; }
   :where(button:not(:disabled)):hover { filter: brightness(.96); }
   button:disabled { cursor: not-allowed; }
-  .btn:hover:not(:disabled) { filter: brightness(1.18); }
+  .btn:hover:not(:disabled) { filter: none; background: color-mix(in oklab, var(--color-ink) 62%, var(--color-cobalt)); box-shadow: 0 6px 16px -8px color-mix(in oklab, var(--color-cobalt) 70%, transparent); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-wash); }
   .chip:hover:not([data-on="true"]) { background: var(--color-wash); border-color: var(--color-mute); color: var(--color-ink); }
   .input:hover:not(:focus) { border-color: var(--color-mute); }
