@@ -12,6 +12,18 @@ const Bell = ({ on }: { on: boolean }) => (
   </svg>
 );
 
+function billEmoji(name: string) {
+  const n = name.toLowerCase();
+  if (/aluguel|parcela|apartamento|financ/.test(n)) return "🏠";
+  if (/condom/.test(n)) return "🏢";
+  if (/água|agua/.test(n)) return "💧";
+  if (/luz|energia/.test(n)) return "💡";
+  if (/gás|gas/.test(n)) return "🔥";
+  if (/internet|wi-?fi/.test(n)) return "📶";
+  if (/iptu|imposto/.test(n)) return "🧾";
+  return "📌";
+}
+
 function when(days: number | null, overdue: boolean) {
   if (overdue) return "atrasada";
   if (days === null) return "";
@@ -60,54 +72,58 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
   const late = rows.filter((r) => r.overdue);
   const total = rows.reduce((t, r) => t + r.amount, 0);
   const lateTotal = late.reduce((t, r) => t + r.amount, 0);
-  const next = rows.find((r) => !r.overdue) ?? rows[0];
+  const next = rows.find((r) => !r.overdue);
   const nd = next ? daysTo(next.due_day) : null;
-  const soon = !!next && !next.overdue && nd !== null && nd <= 2;
+  const soon = !!next && nd !== null && nd <= 2;
+  const hello = late.length > 0 ? "Vamos colocar as atrasadas em dia?" : soon ? "Fique de olho: tem conta chegando 👀" : "Tudo tranquilo por enquanto 😌";
 
   return (
-    <section className="card p-5">
-      <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-xl font-bold">Contas a pagar</h2>
-        <Link href={`/contas?m=${month}`} className="text-sm font-semibold text-cobalt">Ver todas</Link>
+    <section className="rounded-3xl border border-sun/50 bg-sun-soft p-5">
+      <div className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h2 className="text-xl font-bold">Contas a pagar</h2>
+          <p className="text-sm text-sun-ink">{hello}</p>
+        </div>
+        <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 text-sm font-bold text-[#14161c] transition active:scale-95">Ver todas</Link>
       </div>
 
       {late.length > 0 && (
-        <Link href={`/contas?m=${month}`} className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-neg/12 px-4 py-3 text-neg">
-          <span className="font-semibold">{late.length} {late.length === 1 ? "conta atrasada" : "contas atrasadas"}</span>
-          <span className="display text-lg font-bold">{brl(lateTotal)}</span>
+        <Link href={`/contas?m=${month}`} className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
+          <span className="font-semibold">⚠️ {late.length} {late.length === 1 ? "conta passou" : "contas passaram"} do vencimento</span>
+          <span className="display shrink-0 text-lg font-bold text-neg">{brl(lateTotal)}</span>
         </Link>
       )}
 
-      {next && !next.overdue && (
-        <div className={`mb-3 rounded-2xl p-4 ${soon ? "bg-lime text-[#14161c]" : "bg-wash"}`}>
-          <p className={`text-sm ${soon ? "text-[#14161c]/70" : "text-mute"}`}>Próxima a vencer</p>
-          <div className="mt-0.5 flex items-end justify-between gap-3">
-            <div className="min-w-0">
+      {next && (
+        <div className="mb-3 rounded-2xl bg-sun p-4 text-[#14161c]">
+          <p className="text-sm font-semibold text-[#14161c]/70">{when(nd, false) ? `Próxima: ${when(nd, false)}` : "Próxima conta"}</p>
+          <div className="mt-1 flex items-center gap-3">
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/60 text-2xl" aria-hidden>{billEmoji(next.name)}</span>
+            <div className="min-w-0 flex-1">
               <p className="display text-2xl font-extrabold leading-tight">{next.name}</p>
-              <p className="text-sm font-semibold">{when(nd, false) || `dia ${next.due_day}`}{next.amount ? ` · ${brl(next.amount)}` : ""}</p>
+              <p className="text-sm font-semibold">{next.amount ? brl(next.amount) : "valor a definir"} · dia {next.due_day}</p>
             </div>
-            <button
-              onClick={() => toggle(next.id)}
-              aria-pressed={on.includes(next.id)}
-              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2.5 text-sm font-bold transition active:scale-95 ${on.includes(next.id) ? "bg-[#14161c] text-white" : soon ? "bg-[#14161c]/10" : "bg-surface"}`}
-            >
-              <Bell on={on.includes(next.id)} />
-              {on.includes(next.id) ? "Lembrando" : "Lembrar"}
-            </button>
           </div>
+          <button
+            onClick={() => toggle(next.id)}
+            aria-pressed={on.includes(next.id)}
+            className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[.98] ${on.includes(next.id) ? "bg-[#14161c] text-white" : "bg-white/70"}`}
+          >
+            <Bell on={on.includes(next.id)} />
+            {on.includes(next.id) ? "Vou te avisar" : "Me avise antes de vencer"}
+          </button>
         </div>
       )}
 
       {active.length > 0 && (
-        <div className="mb-3 rounded-2xl border border-line p-3">
-          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="text-cobalt"><Bell on /></span>Lembretes ativos ({active.length})</p>
+        <div className="mb-3 rounded-2xl bg-surface p-3">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="text-sun-ink"><Bell on /></span>Vou te avisar sobre ({active.length})</p>
           <ul className="flex flex-wrap gap-2">
             {active.map((r) => {
               const d = daysTo(r.due_day);
-              const hot = r.overdue || (d !== null && d <= 2);
               return (
                 <li key={r.id}>
-                  <button onClick={() => toggle(r.id)} aria-label={`Remover lembrete de ${r.name}`} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${hot ? "bg-lime text-[#14161c]" : "bg-wash"}`}>
+                  <button onClick={() => toggle(r.id)} aria-label={`Remover lembrete de ${r.name}`} className="inline-flex items-center gap-2 rounded-full bg-sun px-3 py-1.5 text-sm font-semibold text-[#14161c]">
                     {r.name}
                     <span className="font-normal opacity-70">{when(d, r.overdue) || `dia ${r.due_day}`}</span>
                     <span aria-hidden className="opacity-50">×</span>
@@ -118,28 +134,24 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           </ul>
         </div>
       )}
-      {note && <p className="mb-2 rounded-xl bg-wash p-3 text-sm text-mute">{note}</p>}
+      {note && <p className="mb-3 rounded-xl bg-surface p-3 text-sm text-mute">{note}</p>}
 
-      <ul className="divide-y divide-line">
+      <ul className="grid gap-2">
         {list.map((b) => {
           const d = daysTo(b.due_day);
           return (
-            <li key={b.id} className="flex items-center gap-3 py-3">
-              <span className="flex w-11 shrink-0 flex-col items-center rounded-xl bg-wash py-1 leading-none">
-                <span className="font-display text-lg font-bold">{b.due_day}</span>
-                <span className="mt-0.5 text-[10px] font-semibold text-mute">{monthShort(month)}</span>
-              </span>
+            <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sun/30 text-xl" aria-hidden>{billEmoji(b.name)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-snug">{b.name}</span>
-                <span className="flex flex-wrap items-center gap-x-2 text-sm">
-                  {b.amount ? <b>{brl(b.amount)}</b> : <span className="text-mute">sem valor</span>}
-                  <span className={b.overdue ? "font-semibold text-neg" : "text-mute"}>{when(d, b.overdue) || `vence dia ${b.due_day}`}</span>
+                <span className="text-sm text-mute">
+                  {b.amount ? <b className="text-ink">{brl(b.amount)}</b> : "sem valor"} · <span className={b.overdue ? "font-semibold text-neg" : ""}>{b.overdue ? `venceu dia ${b.due_day}` : when(d, false) || `dia ${b.due_day}`}</span>
                 </span>
               </span>
               {b.overdue ? (
-                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full border border-line px-3 py-1.5 text-sm font-semibold text-cobalt transition hover:bg-wash">Pagar</Link>
+                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 text-sm font-bold text-[#14161c] transition active:scale-95">Pagar</Link>
               ) : (
-                <button onClick={() => toggle(b.id)} aria-pressed={on.includes(b.id)} aria-label={`${on.includes(b.id) ? "Desativar" : "Ativar"} lembrete de ${b.name}`} className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition ${on.includes(b.id) ? "bg-cobalt text-white" : "text-mute hover:bg-wash"}`}>
+                <button onClick={() => toggle(b.id)} aria-pressed={on.includes(b.id)} aria-label={`${on.includes(b.id) ? "Desativar" : "Ativar"} lembrete de ${b.name}`} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition ${on.includes(b.id) ? "bg-sun text-[#14161c]" : "text-mute hover:bg-wash"}`}>
                   <Bell on={on.includes(b.id)} />
                 </button>
               )}
@@ -148,9 +160,9 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
         })}
       </ul>
 
-      <div className="mt-1 flex items-baseline justify-between border-t border-line pt-3 text-sm">
-        <span className="text-mute">{rows.length > SHOW ? `+ ${rows.length - SHOW} ${rows.length - SHOW === 1 ? "conta" : "contas"} · ` : ""}Total em aberto</span>
-        <b className="display text-lg">{brl(total)}</b>
+      <div className="mt-3 flex items-baseline justify-between px-1 text-sm">
+        <span className="text-sun-ink">{rows.length > SHOW ? `+ ${rows.length - SHOW} ${rows.length - SHOW === 1 ? "conta" : "contas"} · ` : ""}Total em aberto</span>
+        <b className="display text-xl">{brl(total)}</b>
       </div>
     </section>
   );

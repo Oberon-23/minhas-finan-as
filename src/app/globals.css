@@ -15,6 +15,9 @@
   --color-cobalt: #2a46f5;
   --color-coral: #ff4f72;
   --color-lime: #d8f449;
+  --color-sun: #ffd23f;
+  --color-sun-soft: #fff6d0;
+  --color-sun-ink: #3d2f00;
   --color-pos: #0b8a58;
   --color-neg: #d1334a;
   --color-warn: #a86a0c;
@@ -33,6 +36,8 @@ html.dark {
   --color-pos: #3fd29a;
   --color-neg: #ff6f80;
   --color-warn: #f0b24a;
+  --color-sun-soft: #2a2410;
+  --color-sun-ink: #ffe28a;
   color-scheme: dark;
 }
 
