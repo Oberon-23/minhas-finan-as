@@ -89,26 +89,26 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <section className="rise overflow-hidden rounded-3xl bg-[#14161c] p-6 text-white md:p-8">
-        <p className="text-sm text-white/60">Guardado juntos</p>
-        <p className="display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none text-lime md:text-7xl">{brl(saved)}</p>
-        <p className="mt-3 text-sm text-white/60">{pct.toFixed(0)}% de {brl(target)} em {goals.length} {goals.length === 1 ? "objetivo" : "objetivos"}</p>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${pct}%` }} /></div>
+      <section className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
+        <p className="text-sm text-on-hero-mute">Guardado juntos</p>
+        <p className="display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none text-hero-accent md:text-7xl">{brl(saved)}</p>
+        <p className="mt-3 text-sm text-on-hero-mute">{pct.toFixed(0)}% de {brl(target)} em {goals.length} {goals.length === 1 ? "objetivo" : "objetivos"}</p>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${pct}%` }} /></div>
 
-        <div className="mt-6 grid gap-6 border-t border-white/10 pt-5 md:grid-cols-2">
+        <div className="mt-6 grid gap-6 border-t border-hero-line pt-5 md:grid-cols-2">
           <div>
-            <p className="text-sm text-white/60">Neste mês</p>
-            <p className="display text-2xl font-bold">{brl(month)} <span className="text-base font-medium text-white/50">de {brl(planned)}</span></p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-white transition-all duration-500" style={{ width: `${monthPct}%` }} /></div>
+            <p className="text-sm text-on-hero-mute">Neste mês</p>
+            <p className="display text-2xl font-bold">{brl(month)} <span className="text-base font-medium text-on-hero-mute">de {brl(planned)}</span></p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${monthPct}%` }} /></div>
           </div>
           {members.length === 2 && totalBy > 0 && (
             <div>
-              <p className="mb-2 text-sm text-white/60">Quanto cada um guardou</p>
+              <p className="mb-2 text-sm text-on-hero-mute">Quanto cada um guardou</p>
               <div className="flex h-3 gap-1">
                 {members.map((m) => <div key={m.id} className="rounded-full" style={{ width: `${(Math.max(by(m.id), 0) / totalBy) * 100}%`, background: personColor(m.name), minWidth: by(m.id) > 0 ? 8 : 0 }} />)}
               </div>
               <div className="mt-2 flex justify-between">
-                {members.map((m, i) => <p key={m.id} className={`text-sm ${i ? "text-right" : ""}`}><span className="text-white/60">{m.name} </span><b>{brl(by(m.id))}</b></p>)}
+                {members.map((m, i) => <p key={m.id} className={`text-sm ${i ? "text-right" : ""}`}><span className="text-on-hero-mute">{m.name} </span><b>{brl(by(m.id))}</b></p>)}
               </div>
             </div>
           )}

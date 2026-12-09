@@ -54,10 +54,10 @@ export default function BillsClient({
       )}
 
       {!empty && (
-        <div className="rounded-3xl bg-[#14161c] p-6 text-white">
-          <p className="text-sm text-white/60">Já pago de {brl(total)} previstos</p>
-          <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-extrabold leading-none text-lime">{brl(paidTotal)}</p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
+        <div className="rounded-3xl bg-hero p-6 text-on-hero">
+          <p className="text-sm text-on-hero-mute">Já pago de {brl(total)} previstos</p>
+          <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-extrabold leading-none text-hero-accent">{brl(paidTotal)}</p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
         </div>
       )}
 

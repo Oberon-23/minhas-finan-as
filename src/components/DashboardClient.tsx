@@ -91,15 +91,15 @@ export default function DashboardClient({
         {members.map((m) => chip(m.id, m.name))}
       </div>
 
-      <section className="rise overflow-hidden rounded-3xl bg-[#14161c] p-6 text-white md:p-8">
-        <p className="text-sm text-white/60">Sobrou em {monthName}</p>
-        <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-[#ff8fa3]" : "text-lime"}`}>{brl(balance)}</p>
+      <section className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
+        <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
+        <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <p><span className="text-white/60">Entrou </span><b className="text-base">{brl(income)}</b></p>
+          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base">{brl(income)}</b></p>
           <p>
-            <span className="text-white/60">Saiu </span><b className="text-base">{brl(expense)}</b>
+            <span className="text-on-hero-mute">Saiu </span><b className="text-base">{brl(expense)}</b>
             {delta !== null && (
-              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${delta > 0 ? "bg-[#ff4f72]/20 text-[#ff9db0]" : "bg-lime/20 text-lime"}`}>
+              <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${delta > 0 ? "bg-neg/15 text-neg" : "bg-hero-chip text-on-hero"}`}>
                 {delta > 0 ? "+" : "−"}{Math.abs(Math.round(delta))}% sobre o mês anterior
               </span>
             )}
@@ -107,10 +107,10 @@ export default function DashboardClient({
         </div>
 
         {split && (
-          <div className="mt-7 border-t border-white/10 pt-5">
-            <p className="mb-3 text-sm text-white/60">Quem pagou o quê</p>
+          <div className="mt-7 border-t border-hero-line pt-5">
+            <p className="mb-3 text-sm text-on-hero-mute">Quem pagou o quê</p>
             <div className="flex h-4 gap-1" role="img" aria-label={`${pa.name} pagou ${brl(spentBy(pa.id))}, ${pb.name} pagou ${brl(spentBy(pb.id))}`}>
-              {expense === 0 && <div className="w-full rounded-full bg-white/10" />}
+              {expense === 0 && <div className="w-full rounded-full bg-hero-track" />}
               {expense > 0 && members.map((m) => (
                 <div key={m.id} className="rounded-full transition-all duration-500" style={{ width: `${(spentBy(m.id) / expense) * 100}%`, background: personColor(m.name), minWidth: spentBy(m.id) > 0 ? 8 : 0 }} />
               ))}
@@ -118,16 +118,16 @@ export default function DashboardClient({
             <div className="mt-3 flex justify-between gap-4">
               {members.map((m, i) => (
                 <div key={m.id} className={i ? "text-right" : ""}>
-                  <p className="text-sm text-white/60">{m.name}</p>
+                  <p className="text-sm text-on-hero-mute">{m.name}</p>
                   <p className="display text-xl font-bold">{brl(spentBy(m.id))}</p>
                 </div>
               ))}
             </div>
-            <p className="mt-4 rounded-2xl bg-white/[.07] px-4 py-3 text-sm">
+            <p className="mt-4 rounded-2xl bg-hero-chip px-4 py-3 text-sm">
               {expense === 0 ? "Sem gastos neste mês, então não há nada para dividir." : Math.abs(diff) < 0.005 ? (
                 "Estão empatados: ninguém precisa repassar."
               ) : (
-                <>Para dividir meio a meio, <b>{diff > 0 ? pb.name : pa.name}</b> repassa <b className="text-lime">{brl(Math.abs(diff))}</b> para <b>{diff > 0 ? pa.name : pb.name}</b>.</>
+                <>Para dividir meio a meio, <b>{diff > 0 ? pb.name : pa.name}</b> repassa <b className="text-hero-accent">{brl(Math.abs(diff))}</b> para <b>{diff > 0 ? pa.name : pb.name}</b>.</>
               )}
             </p>
           </div>
