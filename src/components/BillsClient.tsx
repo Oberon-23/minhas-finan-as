@@ -45,7 +45,7 @@ export default function BillsClient({
   const paidTotal = applicable.filter((r) => r.paid).reduce((s, r) => s + r.bill.amount, 0);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {empty && (
         <div className="card text-center">
           <p className="mb-3 text-sm text-mute">Cadastre as contas fixas da casa (aluguel, condomínio, IPTU, água, luz, gás, internet) para acompanhar vencimentos.</p>
@@ -56,7 +56,7 @@ export default function BillsClient({
       {!empty && (
         <div className="rounded-3xl bg-[#14161c] p-6 text-white">
           <p className="text-sm text-white/60">Já pago de {brl(total)} previstos</p>
-          <p className="display mt-1 text-5xl font-extrabold leading-none text-lime">{brl(paidTotal)}</p>
+          <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-extrabold leading-none text-lime">{brl(paidTotal)}</p>
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
         </div>
       )}
@@ -157,11 +157,11 @@ export default function BillsClient({
             <h2 className="mb-3 text-lg font-bold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
             <div className="grid gap-3">
               <div><label className="label">Nome</label><input className="input" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">Valor (R$)</label><input className="input" name="amount" inputMode="decimal" defaultValue={editing.amount ? String(editing.amount).replace(".", ",") : ""} placeholder="0,00" /></div>
                 <div><label className="label">Vence dia</label><input className="input" name="due_day" type="number" min={1} max={31} defaultValue={editing.due_day ?? 10} required /></div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div>
                   <label className="label">Cobrança</label>
                   <select className="input" name="cadence" defaultValue={editing.cadence ?? "monthly"}>

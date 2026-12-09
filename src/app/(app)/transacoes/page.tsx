@@ -28,7 +28,7 @@ export default async function Transacoes({ searchParams }: { searchParams: Promi
   );
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <MonthNav month={month} base="/transacoes" />
       <div className="flex flex-wrap gap-2">{chip("", "Todos")}{chip("expense", "Despesas")}{chip("income", "Receitas")}</div>
       <TransactionList items={items} members={members} meId={me.id} />

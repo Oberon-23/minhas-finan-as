@@ -85,7 +85,7 @@ export default function DashboardClient({
   const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1));
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div className="flex flex-wrap gap-2">
         {chip("all", "Casal")}
         {members.map((m) => chip(m.id, m.name))}
@@ -93,7 +93,7 @@ export default function DashboardClient({
 
       <section className="rise overflow-hidden rounded-3xl bg-[#14161c] p-6 text-white md:p-8">
         <p className="text-sm text-white/60">Sobrou em {monthName}</p>
-        <p className={`display mt-1 text-[3.4rem] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-[#ff8fa3]" : "text-lime"}`}>{brl(balance)}</p>
+        <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-[#ff8fa3]" : "text-lime"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <p><span className="text-white/60">Entrou </span><b className="text-base">{brl(income)}</b></p>
           <p>

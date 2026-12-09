@@ -10,8 +10,8 @@ export default function MonthNav({ month, base }: { month: string; base: string 
   const [name, year] = monthLabel(month).split(" de ");
   const btn = "grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-wash";
   return (
-    <div className="flex items-end justify-between gap-3 pb-1">
-      <h1 className="font-display text-4xl font-extrabold leading-none md:text-5xl">
+    <div className="flex flex-wrap items-end justify-between gap-x-3 gap-y-2 pb-1">
+      <h1 className="min-w-0 font-display text-[clamp(1.75rem,9vw,2.25rem)] font-extrabold leading-none md:text-5xl">
         {name} <span className="font-medium text-mute">{year}</span>
       </h1>
       <div className="flex gap-2">

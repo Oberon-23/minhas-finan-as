@@ -52,7 +52,7 @@ h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.02em
 .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 font-semibold text-surface transition active:scale-[.98] disabled:opacity-50; }
 .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium text-cobalt transition active:bg-wash; }
 .label { @apply mb-1 block text-sm font-medium text-mute; }
-.sheet { @apply max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-5 pb-8 text-ink sm:rounded-3xl; }
+.sheet { @apply max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-5 pb-[max(2rem,env(safe-area-inset-bottom))] text-ink sm:rounded-3xl; }
 .chip { @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-mute transition; }
 .chip[data-on="true"] { @apply border-ink bg-ink text-surface; }
 .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }

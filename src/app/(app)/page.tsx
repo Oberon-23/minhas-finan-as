@@ -35,7 +35,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const budgets = (budgetsData ?? []).map((b) => ({ category: b.category as string, monthly_limit: Number(b.monthly_limit) }));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <MonthNav month={month} base="/" />
       <DashboardClient month={month} windowStart={win.start} members={members} txs={list} pending={pending} budgets={budgets} />
     </div>

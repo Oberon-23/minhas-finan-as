@@ -26,12 +26,12 @@ export default function TransactionList({
 
   return (
     <>
-      <div className="grid gap-6">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6">
         {[...days.entries()].map(([d, list]) => {
           const net = list.reduce((s, t) => s + (t.kind === "income" ? t.amount : -t.amount), 0);
           return (
             <section key={d}>
-              <div className="mb-1 flex items-baseline justify-between px-1">
+              <div className="mb-1 flex flex-wrap items-baseline justify-between gap-x-3 px-1">
                 <h3 className="font-display text-lg font-bold first-letter:uppercase">{dayLabel(d)}</h3>
                 <span className="text-sm text-mute">{net < 0 ? "−" : "+"} {brl(Math.abs(net))}</span>
               </div>
@@ -47,7 +47,7 @@ export default function TransactionList({
                           {t.category}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}
                         </span>
                       </span>
-                      <b className={`shrink-0 font-display text-lg ${t.kind === "income" ? "text-pos" : ""}`}>
+                      <b className={`shrink-0 font-display text-base min-[360px]:text-lg ${t.kind === "income" ? "text-pos" : ""}`}>
                         {t.kind === "income" ? "+" : "−"} {brl(t.amount)}
                       </b>
                     </button>

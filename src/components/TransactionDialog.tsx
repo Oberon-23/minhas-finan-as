@@ -138,7 +138,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
             <label className="label">Descrição</label>
             <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Ex.: Mercado da semana" />
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             <div>
               <label className="label">Categoria</label>
               <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>

@@ -41,10 +41,10 @@ function Simulator({ goals, leftover }: { goals: GoalView[]; leftover: number })
       <p className="mt-1 text-sm text-mute">Mexa no controle e veja o que muda. É uma simulação com os números de vocês, não uma recomendação financeira.</p>
       <p className="mt-4 text-sm text-mute">Sobra média dos últimos meses: <b className="text-ink">{brl(leftover)}</b></p>
       <div className="mt-2 flex items-center gap-4">
-        <input type="range" min={0} max={100} step={5} value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Quanto da sobra guardar" className="h-2 w-full cursor-pointer accent-[var(--color-cobalt)]" />
+        <input type="range" min={0} max={100} step={5} value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Quanto da sobra guardar" className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--color-cobalt)]" />
         <span className="display w-14 shrink-0 text-right text-xl font-bold">{pct}%</span>
       </div>
-      <div className="mt-3 grid grid-cols-2 gap-3">
+      <div className="mt-3 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
         <div className="rounded-2xl bg-wash p-3"><p className="text-sm text-mute">Guardar</p><p className="display text-xl font-bold">{brl(save)}</p></div>
         <div className="rounded-2xl bg-wash p-3"><p className="text-sm text-mute">Fica livre</p><p className="display text-xl font-bold">{brl(leftover - save)}</p></div>
       </div>
@@ -53,9 +53,9 @@ function Simulator({ goals, leftover }: { goals: GoalView[]; leftover: number })
           {open.map((g) => {
             const m = save * share(g);
             return (
-              <li key={g.id} className="flex items-baseline justify-between gap-3 py-2">
+              <li key={g.id} className="flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
                 <span className="font-semibold"><span aria-hidden>{g.emoji}</span> {g.name}</span>
-                <span className="text-right text-sm text-mute">{m > 0 ? <>{brl(Math.round(m))}/mês · <b className="text-ink">{monthsLabel(Math.ceil((g.target - g.saved) / m))}</b></> : "sem guardar"}</span>
+                <span className="text-sm text-mute sm:text-right">{m > 0 ? <>{brl(Math.round(m))}/mês · <b className="text-ink">{monthsLabel(Math.ceil((g.target - g.saved) / m))}</b></> : "sem guardar"}</span>
               </li>
             );
           })}
@@ -88,10 +88,10 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
   const totalBy = members.reduce((s, m) => s + Math.max(by(m.id), 0), 0);
 
   return (
-    <div className="grid gap-5">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <section className="rise overflow-hidden rounded-3xl bg-[#14161c] p-6 text-white md:p-8">
         <p className="text-sm text-white/60">Guardado juntos</p>
-        <p className="display mt-1 text-[3.4rem] font-extrabold leading-none text-lime md:text-7xl">{brl(saved)}</p>
+        <p className="display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none text-lime md:text-7xl">{brl(saved)}</p>
         <p className="mt-3 text-sm text-white/60">{pct.toFixed(0)}% de {brl(target)} em {goals.length} {goals.length === 1 ? "objetivo" : "objetivos"}</p>
         <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${pct}%` }} /></div>
 
@@ -117,7 +117,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
 
       <Simulator goals={goals} leftover={leftover} />
 
-      <ul className="grid gap-4 md:grid-cols-2">
+      <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         {goals.map((g) => {
           const p = g.target ? Math.min(100, (g.saved / g.target) * 100) : 0;
           const done = g.saved >= g.target;
@@ -126,13 +126,13 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
               <div className="flex items-start gap-3">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-wash text-2xl" aria-hidden>{g.emoji}</span>
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-xl font-bold leading-tight">{g.name}</h2>
-                  <p className="text-sm text-mute">{forecast(g)}</p>
+                  <h2 className="break-words text-xl font-bold leading-tight">{g.name}</h2>
                 </div>
-                <button className="rounded-full px-2.5 py-1 text-sm font-semibold text-cobalt hover:bg-wash" onClick={() => setEdit(g)}>Editar</button>
+                <button className="shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold text-cobalt hover:bg-wash" onClick={() => setEdit(g)}>Editar</button>
               </div>
+              <p className="-mt-1 text-sm text-mute">{forecast(g)}</p>
               <div>
-                <div className="mb-1.5 flex items-baseline justify-between">
+                <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
                   <span className="display text-2xl font-extrabold">{brl(g.saved)}</span>
                   <span className="text-sm text-mute">{p.toFixed(0)}% de {brl(g.target)}</span>
                 </div>
@@ -175,7 +175,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
             <p className="mb-4 text-sm text-mute">Hoje tem {brl(dep.goal.saved)} guardados.</p>
             <div className="grid gap-3">
               <div><label className="label">Valor (R$)</label><input className="input text-2xl font-bold" name="amount" inputMode="decimal" placeholder="0,00" autoFocus defaultValue={dep.mode === "in" && dep.goal.monthly_plan ? String(dep.goal.monthly_plan / 2).replace(".", ",") : ""} /></div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">{dep.mode === "in" ? "Quem guardou" : "Quem retirou"}</label>
                   <select className="input" name="who" defaultValue={meId}>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
                 <div><label className="label">Data</label><input className="input" type="date" name="date" defaultValue={todayISO()} required /></div>
@@ -218,7 +218,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
                   ))}
                 </div>
               </fieldset>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">Meta (R$)</label><input className="input" name="target" inputMode="decimal" defaultValue={edit.target ? String(edit.target).replace(".", ",") : ""} placeholder="0,00" /></div>
                 <div><label className="label">Guardar por mês (R$)</label><input className="input" name="plan" inputMode="decimal" defaultValue={edit.monthly_plan ? String(edit.monthly_plan).replace(".", ",") : ""} placeholder="0,00" /></div>
               </div>

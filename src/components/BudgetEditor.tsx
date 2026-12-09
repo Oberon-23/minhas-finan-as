@@ -15,7 +15,7 @@ export default function BudgetEditor({ items }: { items: Item[] }) {
   const [pending, start] = useTransition();
 
   return (
-    <div className="grid gap-2">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
       {items.map((i) => {
         const pct = i.limit ? Math.min(100, (i.spent / i.limit) * 100) : 0;

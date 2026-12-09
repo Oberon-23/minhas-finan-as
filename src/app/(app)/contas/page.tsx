@@ -17,7 +17,7 @@ export default async function Contas({ searchParams }: { searchParams: Promise<{
   const rows = bills.map((bill) => ({ bill, paid: paid.has(bill.id), applies: billApplies(bill, month) }));
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <MonthNav month={month} base="/contas" />
       <BillsClient rows={rows} month={month} members={members} meId={me.id} empty={bills.length === 0} />
     </div>

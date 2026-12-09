@@ -21,7 +21,7 @@ export default async function Orcamento({ searchParams }: { searchParams: Promis
     .sort((a, b) => Number(!!b.limit) - Number(!!a.limit) || b.spent - a.spent);
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <MonthNav month={month} base="/orcamento" />
       <p className="px-1 text-sm text-mute">Defina um limite por categoria. O resumo avisa quando passar de 80%.</p>
       <BudgetEditor key={month} items={items} />
