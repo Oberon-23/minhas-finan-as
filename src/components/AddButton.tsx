@@ -1,11 +1,14 @@
 "use client";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import TransactionDialog from "./TransactionDialog";
 import { IconPlus } from "./Icons";
 import type { Profile } from "@/lib/types";
 
 export default function AddButton({ members, meId }: { members: Pick<Profile, "id" | "name">[]; meId: string }) {
   const [open, setOpen] = useState(false);
+  const path = usePathname();
+  if (path.startsWith("/contas")) return null;
   return (
     <>
       <button

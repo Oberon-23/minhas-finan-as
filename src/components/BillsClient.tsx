@@ -45,6 +45,94 @@ export default function BillsClient({
   const total = applicable.reduce((s, r) => s + r.bill.amount, 0);
   const paidTotal = applicable.filter((r) => r.paid).reduce((s, r) => s + r.bill.amount, 0);
 
+  const renderRow = ({ bill, paid, applies }: Row) => {
+          const due = `${month}-${String(bill.due_day).padStart(2, "0")}`;
+      const overdue = applies && !paid && due < today;
+      return (
+        <li key={bill.id} className={`card ${!applies ? "opacity-50" : ""}`}>
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <p className="font-semibold">{bill.name}</p>
+              <p className="text-xs text-mute">
+                {bill.cadence === "annual" ? `Anual (${MONTHS[(bill.annual_month ?? 1) - 1]})` : "Mensal"} · vence dia {bill.due_day}
+                {!applies && " · não vence neste mês"}
+              </p>
+            </div>
+            <div className="text-right">
+              <p className="font-bold">{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
+              {applies && (
+                <span className={`text-xs font-semibold ${paid ? "text-pos" : overdue ? "text-neg" : "text-warn"}`}>
+                  {paid ? "✓ Paga" : overdue ? "Atrasada" : "A pagar"}
+                </span>
+              )}
+            </div>
+          </div>
+
+          {paying === bill.id ? (
+            <div className="mt-3 grid gap-2 rounded-xl bg-wash p-3">
+              <MoneyInput className="input" placeholder="Valor pago" value={payAmount} onChange={setPayAmount} autoFocus />
+              <select className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
+                {members.map((m) => <option key={m.id} value={m.id}>Pago por {m.name}</option>)}
+              </select>
+              <div className="flex gap-2">
+                <button className="btn-ghost" onClick={() => setPaying(null)}>Cancelar</button>
+                <button
+                  className="btn flex-1"
+                  disabled={pending}
+                  onClick={() => {
+                    const v = parseAmount(payAmount);
+                    if (!v) return setMsg("Informe o valor pago.");
+                    run(() => payBill(bill.id, month, v, payer), () => setPaying(null));
+                  }}
+                >
+                  Confirmar pagamento
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-2 flex gap-1">
+              {applies && !paid && (
+                <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
+                  Marcar como paga
+                </button>
+              )}
+              {applies && paid && (
+                <button className="btn-ghost text-sm" disabled={pending} onClick={() => confirm("Desfazer o pagamento e excluir o lançamento?") && run(() => unpayBill(bill.id, month))}>
+                  Desfazer
+                </button>
+              )}
+              <button className="btn-ghost text-sm" onClick={() => setEditing(bill)}>Editar</button>
+            </div>
+          )}
+        </li>
+      );
+  };
+
+  const byDue = (x: Row, y: Row) => x.bill.due_day - y.bill.due_day;
+  const toPay = rows.filter((r) => r.applies && !r.paid).sort(byDue);
+  const paidRows = rows.filter((r) => r.applies && r.paid).sort(byDue);
+  const other = rows.filter((r) => !r.applies).sort(byDue);
+  const sum = (l: Row[]) => l.reduce((t, r) => t + r.bill.amount, 0);
+
+  const group = (title: string, kind: "to-pay" | "paid", list: Row[]) => (
+    <section key={kind} className="grid gap-2">
+      <div className="flex items-baseline justify-between gap-3 px-1 pt-2">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          {title}
+          <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${kind === "paid" ? "bg-pos/15 text-pos" : "bg-sun/50 text-ink"}`}>{list.length}</span>
+        </h2>
+        <span className="text-sm text-mute">{kind === "paid" ? "Total pago " : "Falta pagar "}<b className="text-ink">{brl(sum(list))}</b></span>
+      </div>
+      {list.length === 0 ? (
+        <p className="rounded-2xl border border-dashed border-line p-5 text-center text-mute">
+          {kind === "to-pay" ? "Tudo pago por aqui. 🎉" : "Nenhuma conta paga ainda neste mês."}
+        </p>
+      ) : (
+        <ul className="grid gap-2">{list.map(renderRow)}</ul>
+      )}
+    </section>
+  );
+
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       {empty && (
@@ -64,70 +152,21 @@ export default function BillsClient({
 
       {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
 
-      <ul className="grid gap-2">
-        {rows.map(({ bill, paid, applies }) => {
-          const due = `${month}-${String(bill.due_day).padStart(2, "0")}`;
-          const overdue = applies && !paid && due < today;
-          return (
-            <li key={bill.id} className={`card ${!applies ? "opacity-50" : ""}`}>
-              <div className="flex items-start justify-between gap-2">
-                <div>
-                  <p className="font-semibold">{bill.name}</p>
-                  <p className="text-xs text-mute">
-                    {bill.cadence === "annual" ? `Anual (${MONTHS[(bill.annual_month ?? 1) - 1]})` : "Mensal"} · vence dia {bill.due_day}
-                    {!applies && " · não vence neste mês"}
-                  </p>
-                </div>
-                <div className="text-right">
-                  <p className="font-bold">{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
-                  {applies && (
-                    <span className={`text-xs font-semibold ${paid ? "text-pos" : overdue ? "text-neg" : "text-warn"}`}>
-                      {paid ? "✓ Paga" : overdue ? "Atrasada" : "A pagar"}
-                    </span>
-                  )}
-                </div>
-              </div>
-
-              {paying === bill.id ? (
-                <div className="mt-3 grid gap-2 rounded-xl bg-wash p-3">
-                  <MoneyInput className="input" placeholder="Valor pago" value={payAmount} onChange={setPayAmount} autoFocus />
-                  <select className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
-                    {members.map((m) => <option key={m.id} value={m.id}>Pago por {m.name}</option>)}
-                  </select>
-                  <div className="flex gap-2">
-                    <button className="btn-ghost" onClick={() => setPaying(null)}>Cancelar</button>
-                    <button
-                      className="btn flex-1"
-                      disabled={pending}
-                      onClick={() => {
-                        const v = parseAmount(payAmount);
-                        if (!v) return setMsg("Informe o valor pago.");
-                        run(() => payBill(bill.id, month, v, payer), () => setPaying(null));
-                      }}
-                    >
-                      Confirmar pagamento
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="mt-2 flex gap-1">
-                  {applies && !paid && (
-                    <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
-                      Marcar como paga
-                    </button>
-                  )}
-                  {applies && paid && (
-                    <button className="btn-ghost text-sm" disabled={pending} onClick={() => confirm("Desfazer o pagamento e excluir o lançamento?") && run(() => unpayBill(bill.id, month))}>
-                      Desfazer
-                    </button>
-                  )}
-                  <button className="btn-ghost text-sm" onClick={() => setEditing(bill)}>Editar</button>
-                </div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
+      {!empty && (
+        <>
+          {group("A pagar", "to-pay", toPay)}
+          {group("Pagas", "paid", paidRows)}
+          {other.length > 0 && (
+            <details className="group rounded-2xl">
+              <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 font-semibold text-mute">
+                <span>Não vencem neste mês <span className="font-normal">({other.length})</span></span>
+                <span className="text-sm text-cobalt group-open:hidden">Mostrar</span>
+              </summary>
+              <ul className="mt-1 grid gap-2">{other.map(renderRow)}</ul>
+            </details>
+          )}
+        </>
+      )}
 
       <button className="btn" onClick={() => setEditing({ cadence: "monthly", due_day: 10, category: "Contas da casa", amount: 0 })}>+ Nova conta</button>
 
