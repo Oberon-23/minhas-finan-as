@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { brl, monthShort } from "@/lib/format";
 
-type Row = { id: string; name: string; due_day: number; amount: number; overdue: boolean };
+type Row = { id: string; name: string; emoji?: string | null; due_day: number; amount: number; overdue: boolean };
 
 const KEY = "contas-lembretes";
 const Bell = ({ on }: { on: boolean }) => (
@@ -12,7 +12,8 @@ const Bell = ({ on }: { on: boolean }) => (
   </svg>
 );
 
-function billEmoji(name: string) {
+export function billEmoji(name: string, chosen?: string | null) {
+  if (chosen) return chosen;
   const n = name.toLowerCase();
   if (/aluguel|parcela|apartamento|financ/.test(n)) return "🏠";
   if (/condom/.test(n)) return "🏢";
@@ -98,7 +99,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
         <div className="mb-3 rounded-2xl bg-sun p-4 text-[#14161c]">
           <p className="text-sm font-semibold text-[#14161c]/70">{when(nd, false) ? `Próxima: ${when(nd, false)}` : "Próxima conta"}</p>
           <div className="mt-1 flex items-center gap-3">
-            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/60 text-2xl" aria-hidden>{billEmoji(next.name)}</span>
+            <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/60 text-2xl" aria-hidden>{billEmoji(next.name, next.emoji)}</span>
             <div className="min-w-0 flex-1">
               <p className="display text-2xl font-extrabold leading-tight">{next.name}</p>
               <p className="text-sm font-semibold">{next.amount ? brl(next.amount) : "valor a definir"} · dia {next.due_day}</p>
@@ -141,7 +142,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           const d = daysTo(b.due_day);
           return (
             <li key={b.id} className="flex items-center gap-3 rounded-2xl bg-surface p-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sun/30 text-xl" aria-hidden>{billEmoji(b.name)}</span>
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-sun/30 text-xl" aria-hidden>{billEmoji(b.name, b.emoji)}</span>
               <span className="min-w-0 flex-1">
                 <span className="block font-semibold leading-snug">{b.name}</span>
                 <span className="text-sm text-mute">

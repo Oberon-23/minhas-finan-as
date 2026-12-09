@@ -60,6 +60,7 @@ export type BillInput = {
   cadence: "monthly" | "annual";
   annual_month: number | null;
   category: string;
+  emoji?: string;
 };
 
 export async function saveBill(b: BillInput): Promise<Result> {
@@ -74,6 +75,7 @@ export async function saveBill(b: BillInput): Promise<Result> {
     cadence: b.cadence,
     annual_month: b.cadence === "annual" ? b.annual_month : null,
     category: b.category,
+    emoji: (b.emoji ?? "").trim().slice(0, 16) || null,
   };
   const { error } = b.id
     ? await sb.from("bills").update(row).eq("id", b.id)

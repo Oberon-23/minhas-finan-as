@@ -28,6 +28,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
     .map((b) => ({
       id: b.id,
       name: b.name,
+      emoji: b.emoji ?? null,
       due_day: b.due_day,
       amount: Number(b.amount),
       overdue: `${month}-${String(b.due_day).padStart(2, "0")}` < today,

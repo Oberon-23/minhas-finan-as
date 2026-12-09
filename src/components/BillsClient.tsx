@@ -7,6 +7,8 @@ import { brl, moneyFromNumber, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { Bill, Profile } from "@/lib/types";
 import { useConfirm } from "./Confirm";
+import { EmojiField } from "./EmojiPicker";
+import { billEmoji } from "./PendingBills";
 
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -55,7 +57,7 @@ export default function BillsClient({
         <li key={bill.id} className={`card ${!applies ? "opacity-50" : ""} ${overdue ? "!border-neg/50 !bg-neg/[0.06]" : ""}`}>
           <div className="flex items-start justify-between gap-2">
             <div>
-              <p className="font-semibold">{bill.name}</p>
+              <p className="font-semibold"><span aria-hidden>{billEmoji(bill.name, bill.emoji)}</span> {bill.name}</p>
               <p className="text-xs text-mute">
                 {bill.cadence === "annual" ? `Anual (${MONTHS[(bill.annual_month ?? 1) - 1]})` : "Mensal"} · vence dia {bill.due_day}
                 {!applies && " · não vence neste mês"}
@@ -208,6 +210,7 @@ export default function BillsClient({
                     cadence,
                     annual_month: cadence === "annual" ? Number(f.get("annual_month")) : null,
                     category: String(f.get("category")),
+                    emoji: String(f.get("emoji") ?? ""),
                   }),
                 () => setEditing(null),
               );
@@ -216,7 +219,7 @@ export default function BillsClient({
           >
             <h2 className="mb-3 text-lg font-bold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
             <div className="grid gap-3">
-              <div><label className="label">Nome</label><CapInput className="input" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></div>
+              <div><label className="label">Nome</label><EmojiField defaultEmoji={editing.emoji ?? (editing.id ? billEmoji(editing.name ?? "") : "")}><CapInput className="input h-full" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></EmojiField></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">Valor (R$)</label><MoneyInput className="input" name="amount" defaultValue={editing.amount} /></div>
                 <div><label className="label">Vence dia</label><input className="input" name="due_day" type="number" min={1} max={31} defaultValue={editing.due_day ?? 10} required /></div>

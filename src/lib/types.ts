@@ -21,6 +21,7 @@ export type Bill = {
   annual_month: number | null;
   category: string;
   active: boolean;
+  emoji?: string | null;
 };
 
 export type Budget = { category: string; monthly_limit: number };

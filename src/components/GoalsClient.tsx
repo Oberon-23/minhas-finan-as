@@ -5,11 +5,11 @@ import { CapInput, MoneyInput } from "./Fields";
 import { Dot, personColor } from "./Person";
 import { IconPlus } from "./Icons";
 import { useConfirm } from "./Confirm";
+import { EmojiField } from "./EmojiPicker";
 import { brl, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { GoalView, Profile } from "@/lib/types";
 
-const EMOJIS = ["🛟", "✈️", "🛋️", "🏠", "🚗", "🎓", "💍", "🎁", "🏖️", "💻", "👶", "🎯"];
 type Member = Pick<Profile, "id" | "name">;
 
 function forecast(g: GoalView) {
@@ -209,18 +209,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
           >
             <h2 className="mb-3 text-lg font-bold">{edit.id ? "Editar objetivo" : "Novo objetivo"}</h2>
             <div className="grid gap-3">
-              <div><label className="label">Nome</label><CapInput className="input" name="name" defaultValue={edit.name ?? ""} placeholder="Ex.: Viagem de férias" maxLength={60} required /></div>
-              <fieldset>
-                <legend className="label">Ícone</legend>
-                <div className="flex flex-wrap gap-2">
-                  {EMOJIS.map((e) => (
-                    <label key={e} className="cursor-pointer">
-                      <input type="radio" name="emoji" value={e} defaultChecked={(edit.emoji ?? "🎯") === e} className="peer sr-only" />
-                      <span className="grid h-11 w-11 place-items-center rounded-xl border border-line text-xl transition peer-checked:border-ink peer-checked:bg-wash peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-cobalt">{e}</span>
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
+              <div><label className="label">Nome</label><EmojiField defaultEmoji={edit.emoji ?? "🎯"}><CapInput className="input h-full" name="name" defaultValue={edit.name ?? ""} placeholder="Ex.: Viagem de férias" maxLength={60} required /></EmojiField></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">Meta (R$)</label><MoneyInput className="input" name="target" defaultValue={edit.target} /></div>
                 <div><label className="label">Guardar por mês (R$)</label><MoneyInput className="input" name="plan" defaultValue={edit.monthly_plan} /></div>

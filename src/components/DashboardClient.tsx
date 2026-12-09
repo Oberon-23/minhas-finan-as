@@ -7,7 +7,7 @@ import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
 import { useCategories } from "./Categories";
 import type { Profile, Transaction } from "@/lib/types";
 
-type BillRow = { id: string; name: string; due_day: number; amount: number; overdue: boolean };
+type BillRow = { id: string; name: string; emoji?: string | null; due_day: number; amount: number; overdue: boolean };
 type Alert = { category: string; spent: number; limit: number };
 
 export default function DashboardClient({
