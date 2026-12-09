@@ -160,6 +160,14 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
         })}
       </ul>
 
+      <a href="/agenda.ics" download className="mt-4 flex items-center gap-3 rounded-2xl border border-sun/60 bg-surface p-3 transition active:scale-[.99]">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun text-xl" aria-hidden>📅</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold leading-snug">Levar para a agenda</span>
+          <span className="text-sm text-mute">Baixe o arquivo e abra no Google Agenda. O Muse avisa pelos eventos de lá.</span>
+        </span>
+      </a>
+
       <div className="mt-3 flex items-baseline justify-between px-1 text-sm">
         <span className="text-sun-ink">{rows.length > SHOW ? `+ ${rows.length - SHOW} ${rows.length - SHOW === 1 ? "conta" : "contas"} · ` : ""}Total em aberto</span>
         <b className="display text-xl">{brl(total)}</b>

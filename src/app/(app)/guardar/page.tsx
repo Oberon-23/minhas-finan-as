@@ -1,5 +1,5 @@
 import { getContext } from "@/lib/data";
-import { monthKey } from "@/lib/format";
+import { monthKey, shiftMonth } from "@/lib/format";
 import GoalsClient from "@/components/GoalsClient";
 import type { GoalView } from "@/lib/types";
 
@@ -10,6 +10,11 @@ export default async function Guardar() {
     sb.from("goal_deposits").select("goal_id,amount,date,paid_by"),
   ]);
   const month = monthKey();
+  const from = `${shiftMonth(month, -2)}-01`;
+  const { data: txs } = await sb.from("transactions").select("kind,amount,date").gte("date", from);
+  const net = new Map<string, number>();
+  (txs ?? []).forEach((t) => { const k = String(t.date).slice(0, 7); net.set(k, (net.get(k) ?? 0) + (t.kind === "income" ? 1 : -1) * Number(t.amount)); });
+  const leftover = net.size ? [...net.values()].reduce((a, b) => a + b, 0) / net.size : 0;
   const views: GoalView[] = (goals ?? []).map((g) => {
     const mine = (deps ?? []).filter((d) => d.goal_id === g.id);
     const byPerson: Record<string, number> = {};
@@ -31,7 +36,7 @@ export default async function Guardar() {
         <h1 className="font-display text-4xl font-extrabold leading-none md:text-5xl">Guardar</h1>
         <p className="mt-2 text-mute">O dinheiro que vocês separam para os objetivos da casa.</p>
       </div>
-      <GoalsClient goals={views} members={members} meId={me.id} />
+      <GoalsClient leftover={Math.round(leftover)} goals={views} members={members} meId={me.id} />
     </div>
   );
 }

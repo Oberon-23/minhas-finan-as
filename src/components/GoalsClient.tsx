@@ -21,7 +21,52 @@ function forecast(g: GoalView) {
   return `Faltam ${brl(left)} · no ritmo de ${brl(g.monthly_plan)}/mês, ${when}`;
 }
 
-export default function GoalsClient({ goals, members, meId }: { goals: GoalView[]; members: Member[]; meId: string }) {
+function monthsLabel(n: number) {
+  const d = new Date();
+  d.setMonth(d.getMonth() + n);
+  return `${n} ${n === 1 ? "mês" : "meses"} (${new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric" }).format(d).replace(".", "")})`;
+}
+
+function Simulator({ goals, leftover }: { goals: GoalView[]; leftover: number }) {
+  const planned = goals.reduce((s, g) => s + g.monthly_plan, 0);
+  const start = leftover > 0 ? Math.min(100, Math.round(((planned / leftover) * 100) / 5) * 5) : 0;
+  const [pct, setPct] = useState(start);
+  if (leftover <= 0) return null;
+  const save = Math.round((leftover * pct) / 100);
+  const open = goals.filter((g) => g.target > g.saved);
+  const share = (g: GoalView) => (planned > 0 ? g.monthly_plan / planned : 1 / Math.max(open.length, 1));
+  return (
+    <section className="card p-5">
+      <h2 className="text-xl font-bold">Quanto guardar por mês?</h2>
+      <p className="mt-1 text-sm text-mute">Mexa no controle e veja o que muda. É uma simulação com os números de vocês, não uma recomendação financeira.</p>
+      <p className="mt-4 text-sm text-mute">Sobra média dos últimos meses: <b className="text-ink">{brl(leftover)}</b></p>
+      <div className="mt-2 flex items-center gap-4">
+        <input type="range" min={0} max={100} step={5} value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Quanto da sobra guardar" className="h-2 w-full cursor-pointer accent-[var(--color-cobalt)]" />
+        <span className="display w-14 shrink-0 text-right text-xl font-bold">{pct}%</span>
+      </div>
+      <div className="mt-3 grid grid-cols-2 gap-3">
+        <div className="rounded-2xl bg-wash p-3"><p className="text-sm text-mute">Guardar</p><p className="display text-xl font-bold">{brl(save)}</p></div>
+        <div className="rounded-2xl bg-wash p-3"><p className="text-sm text-mute">Fica livre</p><p className="display text-xl font-bold">{brl(leftover - save)}</p></div>
+      </div>
+      {open.length > 0 && (
+        <ul className="mt-4 divide-y divide-line">
+          {open.map((g) => {
+            const m = save * share(g);
+            return (
+              <li key={g.id} className="flex items-baseline justify-between gap-3 py-2">
+                <span className="font-semibold"><span aria-hidden>{g.emoji}</span> {g.name}</span>
+                <span className="text-right text-sm text-mute">{m > 0 ? <>{brl(Math.round(m))}/mês · <b className="text-ink">{monthsLabel(Math.ceil((g.target - g.saved) / m))}</b></> : "sem guardar"}</span>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {planned > 0 && start !== pct && <button className="btn-ghost mt-2 px-0 text-sm" onClick={() => setPct(start)}>Voltar ao plano atual ({start}%)</button>}
+    </section>
+  );
+}
+
+export default function GoalsClient({ goals, members, meId, leftover }: { goals: GoalView[]; members: Member[]; meId: string; leftover: number }) {
   const [dep, setDep] = useState<{ goal: GoalView; mode: "in" | "out" } | null>(null);
   const [edit, setEdit] = useState<Partial<GoalView> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -69,6 +114,8 @@ export default function GoalsClient({ goals, members, meId }: { goals: GoalView[
           )}
         </div>
       </section>
+
+      <Simulator goals={goals} leftover={leftover} />
 
       <ul className="grid gap-4 md:grid-cols-2">
         {goals.map((g) => {
