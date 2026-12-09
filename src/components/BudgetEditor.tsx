@@ -1,7 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { deleteCategory, hideBudgetCategory, saveBudget } from "@/app/actions";
+import { IconPlus } from "./Icons";
 import CategorySheet from "./CategorySheet";
+import { BUDGET_GROUPS } from "@/lib/categories";
 import { useConfirm } from "./Confirm";
 import { brl, moneyFromNumber } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
@@ -26,12 +28,15 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
       if (r.ok) { setMsg(null); after?.(); } else setMsg(r.error);
     });
 
-  return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
-      <button className="btn-ghost justify-self-start text-sm font-semibold text-cobalt" onClick={() => setSheet("new")}>+ Nova categoria</button>
-      {sheet && <CategorySheet initial={sheet === "new" ? undefined : sheet} onClose={() => setSheet(null)} />}
-      {msg && <p className="rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}
-      {items.map((i) => {
+  const placed = new Set(BUDGET_GROUPS.flatMap((g) => g.categories));
+  const bySection = (cats: (i: Item) => boolean) => items.filter(cats);
+  const sections = [
+    ...BUDGET_GROUPS.map((g) => ({ title: g.title, emoji: g.emoji, items: bySection((i) => g.categories.includes(i.category)) })),
+    { title: "Minhas categorias", emoji: "⭐", items: bySection((i) => isCustom(i.category)) },
+    { title: "Outros", emoji: "📦", items: bySection((i) => i.category === "Outros" || (!placed.has(i.category) && !isCustom(i.category))) },
+  ].filter((sec) => sec.items.length > 0);
+
+  const renderCard = (i: Item) => {
         const pct = i.limit ? Math.min(100, (i.spent / i.limit) * 100) : 0;
         const over = !!i.limit && i.spent > i.limit;
         const isEditing = editing === i.category;
@@ -93,7 +98,29 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
             )}
           </div>
         );
-      })}
+  };
+
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+      <button
+        className="btn w-full justify-center gap-3 py-3.5 text-base"
+        onClick={() => setSheet("new")}
+      >
+        <span className="grid h-7 w-7 place-items-center rounded-full bg-blush text-[#14161c]"><IconPlus /></span>
+        Nova categoria
+      </button>
+      <p className="-mt-1 px-1 text-center text-xs text-mute">Crie a sua (Pets, Presentes, Viagens…) e escolha um emoji.</p>
+      {sheet && <CategorySheet initial={sheet === "new" ? undefined : sheet} onClose={() => setSheet(null)} />}
+      {msg && <p className="rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}
+      {sections.map((sec) => (
+        <section key={sec.title} className="grid gap-2 pt-3">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 px-1">
+            <h2 className="flex items-center gap-2 text-xl font-bold"><span aria-hidden>{sec.emoji}</span>{sec.title}</h2>
+            <span className="text-sm text-mute">Gasto no mês <b className="text-ink">{brl(sec.items.reduce((t, i) => t + i.spent, 0))}</b></span>
+          </div>
+          {sec.items.map((i) => renderCard(i))}
+        </section>
+      ))}
       {hidden.length > 0 && (
         <details className="group mt-1 rounded-2xl">
           <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 font-semibold text-mute">

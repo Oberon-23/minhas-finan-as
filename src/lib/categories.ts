@@ -15,6 +15,15 @@ export const EXPENSE_CATEGORIES = [
   "Outros",
 ] as const;
 
+/** Tópicos do Orçamento (categorias criadas pelo casal entram em "Minhas categorias"). */
+export const BUDGET_GROUPS: { title: string; emoji: string; categories: string[] }[] = [
+  { title: "Casa e contas", emoji: "🏠", categories: ["Moradia", "Contas da casa", "Celular e internet", "Assinaturas", "Higiene e limpeza"] },
+  { title: "Comida", emoji: "🍽️", categories: ["Mercado", "Alimentação fora"] },
+  { title: "Transporte", emoji: "🚗", categories: ["Transporte"] },
+  { title: "Saúde e bem-estar", emoji: "💪", categories: ["Saúde", "Academia", "Roupas e beleza"] },
+  { title: "Lazer e estudos", emoji: "🎉", categories: ["Lazer", "Educação"] },
+];
+
 export const INCOME_CATEGORIES = ["Salário", "Extra", "Reembolso", "Outros"] as const;
 
 export type Kind = "expense" | "income";

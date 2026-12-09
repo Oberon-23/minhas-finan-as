@@ -120,6 +120,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
 
       <Simulator goals={goals} leftover={leftover} />
 
+      <h2 className="px-1 pt-3 text-xl font-bold">🎯 Seus objetivos</h2>
       <ul className="grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
         {goals.map((g) => {
           const p = g.target ? Math.min(100, (g.saved / g.target) * 100) : 0;
