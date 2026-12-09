@@ -204,9 +204,9 @@ export default function DashboardClient({
                   centerValue={brl(hot !== null ? pieData[hot].value : scopeTotal)}
                 />
                 <Scroller className="mt-3 max-h-[15rem]">
-                <ul className="divide-y divide-line">
+                <ul className="grid gap-0.5">
                   {top.map((t, i) => (
-                    <li key={t.id} onMouseEnter={() => setHot(i)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-lg py-2.5 transition ${hot === i ? "bg-wash" : ""}`}>
+                    <li key={t.id} onMouseEnter={() => setHot(i)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition ${hot === i ? "bg-wash" : ""}`}>
                       <span className="flex min-w-0 items-center gap-3">
                         <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: pieData[i].color }} />
                         <span className="min-w-0">
@@ -224,7 +224,7 @@ export default function DashboardClient({
                     </li>
                   ))}
                   {rest > 0.005 && (
-                    <li onMouseEnter={() => setHot(top.length)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-lg py-2.5 transition ${hot === top.length ? "bg-wash" : ""}`}>
+                    <li onMouseEnter={() => setHot(top.length)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition ${hot === top.length ? "bg-wash" : ""}`}>
                       <span className="flex items-center gap-3 font-semibold text-mute"><span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: "#b9ae98" }} />Demais gastos</span>
                       <span className="shrink-0 text-right"><b className="display block text-lg leading-tight text-ink">{brl(rest)}</b><span className="text-xs text-mute">{Math.round((rest / scopeTotal) * 100)}%</span></span>
                     </li>
