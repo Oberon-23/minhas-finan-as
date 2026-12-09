@@ -164,18 +164,3 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
     .upsert({ household_id: householdId, category, monthly_limit: Math.round(limit * 100) / 100 }, { onConflict: "household_id,category" });
   return error ? fail("Não foi possível salvar o orçamento.") : done();
 }
-
-export async function renameMe(name: string): Promise<Result> {
-  const { sb, me } = await getContext();
-  const n = name.trim().slice(0, 40);
-  if (!n) return fail("Informe um nome.");
-  const { error } = await sb.from("profiles").update({ name: n }).eq("id", me.id);
-  return error ? fail("Não foi possível salvar.") : done();
-}
-
-export async function signOut() {
-  const { sb } = await getContext();
-  await sb.auth.signOut();
-  const { redirect } = await import("next/navigation");
-  redirect("/login");
-}

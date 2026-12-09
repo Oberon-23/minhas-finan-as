@@ -1,9 +1,11 @@
-// Cliente "Supabase de mentirinha" para o modo demonstração: guarda tudo em memória.
-// Só implementa o que o app usa. Os dados voltam ao exemplo quando o servidor reinicia.
+// Armazenamento em memória com dados de exemplo (versão só de layout).
+// A API imita um cliente de banco (from/select/eq/insert...), então depois dá para trocar por um banco de verdade.
+// Os dados voltam ao exemplo quando o servidor reinicia.
 type Row = Record<string, any>;
 type Db = Record<string, Row[]>;
 
-const BRENO = "u-breno";
+export const ME_ID = "u-breno";
+const BRENO = ME_ID;
 const ERICKA = "u-ericka";
 const HH = "hh-1";
 
@@ -80,9 +82,9 @@ const g = globalThis as unknown as { __demoDb?: Db; __uid?: number };
 const db = () => (g.__demoDb ??= seed());
 const uid = () => `x${(g.__uid = (g.__uid ?? 1000) + 1)}`;
 
-type Result = { data: any; error: null | { message: string }; count?: number | null };
+type Result<T> = { data: T | null; error: null | { message: string }; count?: number | null };
 
-class Query implements PromiseLike<Result> {
+class Query<T = any[]> implements PromiseLike<Result<T>> {
   private op: "select" | "insert" | "update" | "delete" | "upsert" = "select";
   private filters: ((r: Row) => boolean)[] = [];
   private orders: { col: string; asc: boolean }[] = [];
@@ -112,13 +114,13 @@ class Query implements PromiseLike<Result> {
   lte(c: string, v: any) { this.filters.push((r) => r[c] <= v); return this; }
   order(col: string, o?: { ascending?: boolean }) { this.orders.push({ col, asc: o?.ascending !== false }); return this; }
   limit(n: number) { this.lim = n; return this; }
-  single() { this.one = "single"; return this; }
-  maybeSingle() { this.one = "maybe"; return this; }
+  single() { this.one = "single"; return this as unknown as Query<any>; }
+  maybeSingle() { this.one = "maybe"; return this as unknown as Query<any>; }
 
-  private run(): Result {
+  private run(): Result<any> {
     const rows = (db()[this.table] ??= []);
     const match = (r: Row) => this.filters.every((f) => f(r));
-    const out = (list: Row[]): Result => {
+    const out = (list: Row[]): Result<any> => {
       if (this.one) {
         if (list.length === 0) return this.one === "single" ? { data: null, error: { message: "not found" } } : { data: null, error: null };
         return { data: { ...list[0] }, error: null };
@@ -167,17 +169,9 @@ class Query implements PromiseLike<Result> {
     return { data: null, error: null };
   }
 
-  then<A = Result, B = never>(ok?: ((v: Result) => A | PromiseLike<A>) | null, bad?: ((e: unknown) => B | PromiseLike<B>) | null) {
-    return Promise.resolve().then(() => this.run()).then(ok, bad);
+  then<A = Result<T>, B = never>(ok?: ((v: Result<T>) => A | PromiseLike<A>) | null, bad?: ((e: unknown) => B | PromiseLike<B>) | null) {
+    return Promise.resolve().then(() => this.run() as Result<T>).then(ok, bad);
   }
 }
 
-export function mockSupabase() {
-  return {
-    auth: {
-      getUser: async () => ({ data: { user: { id: BRENO, email: "demo@exemplo.com" } }, error: null }),
-      signOut: async () => ({ error: null }),
-    },
-    from: (table: string) => new Query(table),
-  } as any;
-}
+export const store = { from: (table: string) => new Query(table) };
