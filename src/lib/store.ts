@@ -160,9 +160,11 @@ class Query<T = any[]> implements PromiseLike<Result<T>> {
       return r;
     }
     if (this.op === "insert" || this.op === "upsert") {
+      const defaults: Row = this.table === "bills" ? { active: true } : {};
       const items = (Array.isArray(this.payload) ? this.payload : [this.payload!]).map((p) => ({
         id: uid(),
         created_at: new Date().toISOString(),
+        ...defaults,
         ...p,
       }));
       const created: Row[] = [];

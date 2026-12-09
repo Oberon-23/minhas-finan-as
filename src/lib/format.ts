@@ -51,3 +51,18 @@ export const chartWindow = (month: string, nowKey: string) => {
   else if (month > end) { end = month; start = shiftMonth(month, -5); }
   return { start, end };
 };
+
+/** Primeira letra maiúscula, sem mexer no resto. */
+export const capFirst = (t: string) => (t ? t.charAt(0).toLocaleUpperCase("pt-BR") + t.slice(1) : t);
+
+/** Máscara de dinheiro: só dígitos, que entram pelos centavos. "5000" -> "R$ 50,00". */
+export function maskMoney(raw: string): string {
+  const digits = raw.replace(/\D/g, "").replace(/^0+/, "").slice(0, 11);
+  if (!digits) return "";
+  const cents = Number(digits);
+  return "R$ " + new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+}
+
+/** 1234.5 -> "R$ 1.234,50" (vazio se for 0 ou inválido). */
+export const moneyFromNumber = (n: number | null | undefined) =>
+  n && n > 0 ? maskMoney(String(Math.round(n * 100))) : "";

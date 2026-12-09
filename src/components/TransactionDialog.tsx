@@ -1,4 +1,6 @@
 "use client";
+import { CapInput, MoneyInput } from "./Fields";
+import { moneyFromNumber } from "@/lib/format";
 import { useEffect, useState, useTransition } from "react";
 import { saveTransaction, deleteTransaction } from "@/app/actions";
 import { categoriesFor, type Kind } from "@/lib/categories";
@@ -31,7 +33,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
     setQuick("");
     if (initial) {
       setKind(initial.kind);
-      setAmount(String(initial.amount).replace(".", ","));
+      setAmount(moneyFromNumber(initial.amount));
       setCategory(initial.category);
       setDescription(initial.description);
       setDate(initial.date);
@@ -51,7 +53,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
 
   function applyEntry(e: { kind: Kind; amount: number | null; description: string; category: string; date: string }) {
     setKind(e.kind);
-    setAmount(e.amount ? String(e.amount).replace(".", ",") : "");
+    setAmount(moneyFromNumber(e.amount));
     setCategory(e.category);
     setDescription(e.description);
     setDate(e.date);
@@ -132,11 +134,11 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
         <div className="grid gap-3">
           <div>
             <label className="label">Valor (R$)</label>
-            <input className="input text-2xl font-bold" inputMode="decimal" placeholder="0,00" value={amount} onChange={(e) => setAmount(e.target.value)} />
+            <MoneyInput className="input text-2xl font-bold" value={amount} onChange={setAmount} />
           </div>
           <div>
             <label className="label">Descrição</label>
-            <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="Ex.: Mercado da semana" />
+            <CapInput className="input" value={description} onChange={setDescription} maxLength={200} placeholder="Ex.: Mercado da semana" />
           </div>
           <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             <div>

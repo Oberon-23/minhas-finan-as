@@ -3,13 +3,15 @@ import { useState, useTransition } from "react";
 import { saveBudget } from "@/app/actions";
 import { brl } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
+import { MoneyInput } from "./Fields";
+import { moneyFromNumber } from "@/lib/format";
 import { emojiFor } from "@/lib/categories";
 
 type Item = { category: string; spent: number; limit: number | null };
 
 export default function BudgetEditor({ items }: { items: Item[] }) {
   const [vals, setVals] = useState<Record<string, string>>(
-    Object.fromEntries(items.map((i) => [i.category, i.limit ? String(i.limit).replace(".", ",") : ""])),
+    Object.fromEntries(items.map((i) => [i.category, moneyFromNumber(i.limit)])),
   );
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -34,12 +36,11 @@ export default function BudgetEditor({ items }: { items: Item[] }) {
               </div>
             ) : null}
             <div className="flex gap-2">
-              <input
+              <MoneyInput
                 className="input"
-                inputMode="decimal"
                 placeholder="Limite mensal (vazio = sem limite)"
                 value={vals[i.category]}
-                onChange={(e) => setVals({ ...vals, [i.category]: e.target.value })}
+                onChange={(v) => setVals({ ...vals, [i.category]: v })}
               />
               <button
                 className="btn"

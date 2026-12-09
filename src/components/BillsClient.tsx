@@ -1,8 +1,9 @@
 "use client";
 import { useState, useTransition } from "react";
 import { deleteBill, payBill, saveBill, seedDefaultBills, unpayBill } from "@/app/actions";
+import { CapInput, MoneyInput } from "./Fields";
 import { EXPENSE_CATEGORIES } from "@/lib/categories";
-import { brl, todayISO } from "@/lib/format";
+import { brl, moneyFromNumber, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { Bill, Profile } from "@/lib/types";
 
@@ -89,7 +90,7 @@ export default function BillsClient({
 
               {paying === bill.id ? (
                 <div className="mt-3 grid gap-2 rounded-xl bg-wash p-3">
-                  <input className="input" inputMode="decimal" placeholder="Valor pago" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} autoFocus />
+                  <MoneyInput className="input" placeholder="Valor pago" value={payAmount} onChange={setPayAmount} autoFocus />
                   <select className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
                     {members.map((m) => <option key={m.id} value={m.id}>Pago por {m.name}</option>)}
                   </select>
@@ -111,7 +112,7 @@ export default function BillsClient({
               ) : (
                 <div className="mt-2 flex gap-1">
                   {applies && !paid && (
-                    <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(bill.amount ? String(bill.amount).replace(".", ",") : ""); setPayer(meId); }}>
+                    <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
                       Marcar como paga
                     </button>
                   )}
@@ -156,9 +157,9 @@ export default function BillsClient({
           >
             <h2 className="mb-3 text-lg font-bold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
             <div className="grid gap-3">
-              <div><label className="label">Nome</label><input className="input" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></div>
+              <div><label className="label">Nome</label><CapInput className="input" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-                <div><label className="label">Valor (R$)</label><input className="input" name="amount" inputMode="decimal" defaultValue={editing.amount ? String(editing.amount).replace(".", ",") : ""} placeholder="0,00" /></div>
+                <div><label className="label">Valor (R$)</label><MoneyInput className="input" name="amount" defaultValue={editing.amount} /></div>
                 <div><label className="label">Vence dia</label><input className="input" name="due_day" type="number" min={1} max={31} defaultValue={editing.due_day ?? 10} required /></div>
               </div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">

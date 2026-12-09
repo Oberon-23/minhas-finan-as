@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { addDeposit, deleteGoal, saveGoal } from "@/app/actions";
+import { CapInput, MoneyInput } from "./Fields";
 import { Dot, personColor } from "./Person";
 import { IconPlus } from "./Icons";
 import { brl, todayISO } from "@/lib/format";
@@ -174,7 +175,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
             <h2 className="mb-1 text-lg font-bold">{dep.mode === "in" ? "Guardar em" : "Retirar de"} {dep.goal.emoji} {dep.goal.name}</h2>
             <p className="mb-4 text-sm text-mute">Hoje tem {brl(dep.goal.saved)} guardados.</p>
             <div className="grid gap-3">
-              <div><label className="label">Valor (R$)</label><input className="input text-2xl font-bold" name="amount" inputMode="decimal" placeholder="0,00" autoFocus defaultValue={dep.mode === "in" && dep.goal.monthly_plan ? String(dep.goal.monthly_plan / 2).replace(".", ",") : ""} /></div>
+              <div><label className="label">Valor (R$)</label><MoneyInput className="input text-2xl font-bold" name="amount" autoFocus defaultValue={dep.mode === "in" && dep.goal.monthly_plan ? dep.goal.monthly_plan / 2 : null} /></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
                 <div><label className="label">{dep.mode === "in" ? "Quem guardou" : "Quem retirou"}</label>
                   <select className="input" name="who" defaultValue={meId}>{members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}</select></div>
@@ -206,7 +207,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
           >
             <h2 className="mb-3 text-lg font-bold">{edit.id ? "Editar objetivo" : "Novo objetivo"}</h2>
             <div className="grid gap-3">
-              <div><label className="label">Nome</label><input className="input" name="name" defaultValue={edit.name ?? ""} placeholder="Ex.: Viagem de férias" maxLength={60} required /></div>
+              <div><label className="label">Nome</label><CapInput className="input" name="name" defaultValue={edit.name ?? ""} placeholder="Ex.: Viagem de férias" maxLength={60} required /></div>
               <fieldset>
                 <legend className="label">Ícone</legend>
                 <div className="flex flex-wrap gap-2">
@@ -219,8 +220,8 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
                 </div>
               </fieldset>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
-                <div><label className="label">Meta (R$)</label><input className="input" name="target" inputMode="decimal" defaultValue={edit.target ? String(edit.target).replace(".", ",") : ""} placeholder="0,00" /></div>
-                <div><label className="label">Guardar por mês (R$)</label><input className="input" name="plan" inputMode="decimal" defaultValue={edit.monthly_plan ? String(edit.monthly_plan).replace(".", ",") : ""} placeholder="0,00" /></div>
+                <div><label className="label">Meta (R$)</label><MoneyInput className="input" name="target" defaultValue={edit.target} /></div>
+                <div><label className="label">Guardar por mês (R$)</label><MoneyInput className="input" name="plan" defaultValue={edit.monthly_plan} /></div>
               </div>
             </div>
             {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}

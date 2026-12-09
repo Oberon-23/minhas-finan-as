@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/data";
 import { DEFAULT_BILLS } from "@/lib/categories";
-import { monthRange, todayISO } from "@/lib/format";
+import { capFirst, monthRange, todayISO } from "@/lib/format";
 
 type Result = { ok: true } | { ok: false; error: string };
 const done = (): Result => {
@@ -36,7 +36,7 @@ export async function saveTransaction(t: TxInput): Promise<Result> {
     kind: t.kind,
     amount: Math.round(t.amount * 100) / 100,
     category: t.category,
-    description: t.description.trim().slice(0, 200),
+    description: capFirst(t.description.trim().slice(0, 200)),
     date: t.date,
     paid_by: t.paid_by,
   };
@@ -68,7 +68,7 @@ export async function saveBill(b: BillInput): Promise<Result> {
   if (b.cadence === "annual" && !(b.annual_month && b.annual_month >= 1 && b.annual_month <= 12)) return fail("Escolha o mês da cobrança anual.");
   const { sb, householdId } = await getContext();
   const row = {
-    name: b.name.trim().slice(0, 80),
+    name: capFirst(b.name.trim().slice(0, 80)),
     amount: Math.max(0, Math.round((b.amount || 0) * 100) / 100),
     due_day: b.due_day,
     cadence: b.cadence,
@@ -168,7 +168,7 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
 export type GoalInput = { id?: string; name: string; emoji: string; target: number; monthly_plan: number };
 
 export async function saveGoal(gl: GoalInput): Promise<Result> {
-  const name = gl.name.trim().slice(0, 60);
+  const name = capFirst(gl.name.trim().slice(0, 60));
   if (!name) return fail("Dê um nome para o objetivo.");
   if (!(gl.target > 0) || gl.target > 100_000_000) return fail("Informe o valor da meta.");
   if (gl.monthly_plan < 0) return fail("O valor mensal não pode ser negativo.");
