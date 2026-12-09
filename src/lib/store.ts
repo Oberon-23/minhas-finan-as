@@ -45,8 +45,7 @@ function seed(): Db {
       if (date > `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`) return;
       transactions.push({ id: `t${n++}`, household_id: HH, kind, amount, category, description, date, paid_by, created_by: paid_by, created_at: `${date}T12:00:00Z` });
     };
-    add("income", "Salário", "Salário", 3800, BRENO, 5);
-    add("income", "Salário", "Salário", 2600, ERICKA, 5);
+    add("income", "Salário", "Salário do casal", 6400, null as unknown as string, 5);
     base.forEach(([c, d, v, p, day]) => add("expense", c, d, ["Moradia", "Celular e internet", "Assinaturas", "Academia"].includes(c) ? v : Math.round(v * fac[back]), p, day));
   }
   const bill = (id: string, name: string, amount: number, due_day: number, cadence: string, annual_month: number | null, category: string) => ({

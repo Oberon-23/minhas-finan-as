@@ -36,6 +36,11 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   const [emoji, setEmoji] = useState("");
 
   useEffect(() => {
+    if (!open || initial) return;
+    setPaidBy(kind === "income" ? "" : meId);
+  }, [open, initial, kind, meId]);
+
+  useEffect(() => {
     if (!open) return;
     setMsg(null);
     setQuick("");
@@ -46,7 +51,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
       setDescription(initial.description);
       setEmoji(initial.emoji ?? "");
       setDate(initial.date);
-      setPaidBy(initial.paid_by ?? meId);
+      setPaidBy(initial.paid_by ?? "");
     } else {
       setKind("expense");
       setAmount("");
@@ -176,6 +181,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
           <div>
             <label className="label">{kind === "income" ? "Quem recebeu" : "Quem pagou"}</label>
             <select className="input" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
+              <option value="">Casal (juntos)</option>
               {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           </div>

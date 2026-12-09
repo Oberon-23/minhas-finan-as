@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { Bars, Pie, type MonthPoint, type PieSlice } from "./Charts";
 import PendingBills from "./PendingBills";
-import { Dot, personColor } from "./Person";
+import { Dot } from "./Person";
 import { brl, dayLabel, monthShort, PALETTE, shiftMonth } from "@/lib/format";
 import { useCategories } from "./Categories";
 import { TourLink } from "./Tour";
@@ -28,10 +28,9 @@ export default function DashboardClient({
   budgets: { category: string; monthly_limit: number }[];
 }) {
   const { emojiFor } = useCategories();
-  const [person, setPerson] = useState<string>("all");
   const [cat, setCat] = useState<string | null>(null);
 
-  const f = useMemo(() => (person === "all" ? txs : txs.filter((t) => t.paid_by === person)), [txs, person]);
+  const f = txs;
   const cur = useMemo(() => f.filter((t) => t.date.startsWith(month)), [f, month]);
 
   const income = cur.filter((t) => t.kind === "income").reduce((s, t) => s + t.amount, 0);
@@ -78,7 +77,6 @@ export default function DashboardClient({
 
   const name = (id: string | null) => members.find((m) => m.id === id)?.name ?? "";
   const balance = income - expense;
-  const spentBy = (id: string) => cur.filter((t) => t.kind === "expense" && t.paid_by === id).reduce((s, t) => s + t.amount, 0);
 
   const catSpent = new Map(slices.map((s) => [s.label, s.value]));
   const alerts: Alert[] = budgets
@@ -86,25 +84,10 @@ export default function DashboardClient({
     .filter((a) => a.spent >= a.limit * 0.8)
     .sort((a, b) => b.spent / b.limit - a.spent / a.limit);
 
-  const chip = (id: string, label: string) => (
-    <button key={id} data-on={person === id} className="chip" onClick={() => { setPerson(id); setCat(null); }}>
-      {id !== "all" && <Dot name={label} size={9} />}
-      {label}
-    </button>
-  );
-
-  const [pa, pb] = members;
-  const split = person === "all" && members.length === 2;
-  const diff = split && expense > 0 ? spentBy(pa.id) - expense / 2 : 0;
   const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1));
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-      <div className="flex flex-wrap gap-2">
-        {chip("all", "Casal")}
-        {members.map((m) => chip(m.id, m.name))}
-      </div>
-
       <section data-tour="hero" className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
         <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
@@ -119,33 +102,6 @@ export default function DashboardClient({
             )}
           </p>
         </div>
-
-        {split && (
-          <div className="mt-7 border-t border-hero-line pt-5">
-            <p className="mb-3 text-sm text-on-hero-mute">Quem pagou o quê</p>
-            <div className="flex h-4 gap-1" role="img" aria-label={`${pa.name} pagou ${brl(spentBy(pa.id))}, ${pb.name} pagou ${brl(spentBy(pb.id))}`}>
-              {expense === 0 && <div className="w-full rounded-full bg-hero-track" />}
-              {expense > 0 && members.map((m) => (
-                <div key={m.id} className="rounded-full transition-all duration-500" style={{ width: `${(spentBy(m.id) / expense) * 100}%`, background: personColor(m.name), minWidth: spentBy(m.id) > 0 ? 8 : 0 }} />
-              ))}
-            </div>
-            <div className="mt-3 flex justify-between gap-4">
-              {members.map((m, i) => (
-                <div key={m.id} className={i ? "text-right" : ""}>
-                  <p className="text-sm text-on-hero-mute">{m.name}</p>
-                  <p className="display text-xl font-bold">{brl(spentBy(m.id))}</p>
-                </div>
-              ))}
-            </div>
-            <p className="mt-4 rounded-2xl bg-hero-chip px-4 py-3 text-sm">
-              {expense === 0 ? "Sem gastos neste mês, então não há nada para dividir." : Math.abs(diff) < 0.005 ? (
-                "Estão empatados: ninguém precisa repassar."
-              ) : (
-                <>Para dividir meio a meio, <b>{diff > 0 ? pb.name : pa.name}</b> repassa <b className="text-hero-accent">{brl(Math.abs(diff))}</b> para <b>{diff > 0 ? pa.name : pb.name}</b>.</>
-              )}
-            </p>
-          </div>
-        )}
       </section>
 
       <div className="@container"><div className="grid gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3">

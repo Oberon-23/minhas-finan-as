@@ -45,7 +45,7 @@ export default function TransactionList({
                         <span className="block truncate font-semibold">{t.description || t.category}</span>
                         <span className="flex items-center gap-1.5 text-xs text-mute">
                           {name(t.paid_by) && <Dot name={name(t.paid_by)} />}
-                          {t.category}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}
+                          {t.category} · {name(t.paid_by) || "Casal"}
                         </span>
                       </span>
                       <b className={`shrink-0 font-display text-base min-[360px]:text-lg ${t.kind === "income" ? "text-pos" : ""}`}>
