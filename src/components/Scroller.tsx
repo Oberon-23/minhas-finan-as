@@ -5,10 +5,13 @@ import { useCallback, useEffect, useRef, useState } from "react";
 export default function Scroller({ className = "", children }: { className?: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
   const check = useCallback(() => {
     const el = ref.current;
-    if (el) setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    if (!el) return;
+    setMore(el.scrollHeight - el.scrollTop - el.clientHeight > 4);
+    setScrolled(el.scrollTop > 4);
   }, []);
 
   useEffect(() => {
@@ -32,7 +35,25 @@ export default function Scroller({ className = "", children }: { className?: str
       >
         {children}
       </div>
-      {more && <p aria-hidden className="mt-1 text-center text-[11px] font-semibold text-mute">Deslize para ver mais ↓</p>}
+      {more ? (
+        <button
+          type="button"
+          onClick={() => ref.current?.scrollBy({ top: Math.max(120, ref.current.clientHeight * 0.8), behavior: "smooth" })}
+          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
+        >
+          <span className="[@media(hover:hover)]:hidden">Deslize para ver mais</span>
+          <span className="hidden [@media(hover:hover)]:inline">Ver mais</span>
+          <span aria-hidden>↓</span>
+        </button>
+      ) : scrolled ? (
+        <button
+          type="button"
+          onClick={() => ref.current?.scrollTo({ top: 0, behavior: "smooth" })}
+          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
+        >
+          Voltar ao topo <span aria-hidden>↑</span>
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -89,7 +89,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
       </div>
 
       {late.length > 0 && (
-        <Link href={`/contas?m=${month}`} className="mb-3 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
+        <Link href={`/contas?m=${month}`} className="hov-lift mb-3 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
           <span className="font-semibold">⚠️ {late.length} {late.length === 1 ? "conta passou" : "contas passaram"} do vencimento</span>
           <span className="display shrink-0 text-lg font-bold text-neg">{brl(lateTotal)}</span>
         </Link>
@@ -108,7 +108,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           <button
             onClick={() => toggle(next.id)}
             aria-pressed={on.includes(next.id)}
-            className={`mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[.98] ${on.includes(next.id) ? "bg-[#14161c] text-white" : "bg-white/70"}`}
+            className={`hov-lift mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[.98] ${on.includes(next.id) ? "bg-[#14161c] text-white" : "bg-white/70 hover:bg-white"}`}
           >
             <Bell on={on.includes(next.id)} />
             {on.includes(next.id) ? "Vou te avisar" : "Me avise antes de vencer"}
@@ -124,7 +124,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
               const d = daysTo(r.due_day);
               return (
                 <li key={r.id}>
-                  <button onClick={() => toggle(r.id)} aria-label={`Remover lembrete de ${r.name}`} className="inline-flex items-center gap-2 rounded-full bg-sun px-3 py-1.5 text-sm font-semibold text-[#14161c]">
+                  <button onClick={() => toggle(r.id)} aria-label={`Remover lembrete de ${r.name}`} className="hov-lift inline-flex items-center gap-2 rounded-full bg-sun px-3 py-1.5 text-sm font-semibold text-[#14161c]">
                     {r.name}
                     <span className="font-normal opacity-70">{when(d, r.overdue) || `dia ${r.due_day}`}</span>
                     <span aria-hidden className="opacity-50">×</span>

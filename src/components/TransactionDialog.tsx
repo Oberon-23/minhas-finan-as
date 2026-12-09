@@ -142,7 +142,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
               key={k}
               type="button"
               onClick={() => { setKind(k); setCategory(categoriesFor(k).includes(category) ? category : k === "income" ? "Salário" : "Outros"); }}
-              className={`rounded-lg py-2 font-semibold ${kind === k ? "bg-surface text-ink shadow-sm" : "text-mute"}`}
+              className={`rounded-lg py-2 font-semibold ${kind === k ? "bg-surface text-ink shadow-sm" : "text-mute hover:bg-surface/60 hover:text-ink"} transition`}
             >
               {k === "expense" ? "Despesa" : "Receita"}
             </button>
