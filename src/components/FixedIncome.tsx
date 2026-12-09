@@ -1,0 +1,63 @@
+"use client";
+import { useState, useTransition } from "react";
+import { saveFixedIncome } from "@/app/actions";
+import { brl, moneyFromNumber } from "@/lib/format";
+import { parseAmount } from "@/lib/parse";
+import { MoneyInput } from "./Fields";
+
+type Kind = "salary" | "benefit";
+const ROWS: { kind: Kind; emoji: string; title: string; hint: string }[] = [
+  { kind: "salary", emoji: "💼", title: "Salário do casal", hint: "A soma dos salários dos dois, todo mês." },
+  { kind: "benefit", emoji: "🍽️", title: "VA / VR", hint: "Vale alimentação ou refeição dos dois, somado." },
+];
+
+export default function FixedIncome({ salary, benefit }: { salary: number; benefit: number }) {
+  const [editing, setEditing] = useState<Kind | null>(null);
+  const [val, setVal] = useState("");
+  const [msg, setMsg] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const values: Record<Kind, number> = { salary, benefit };
+
+  const save = (kind: Kind) =>
+    start(async () => {
+      const v = parseAmount(val) ?? 0;
+      const r = await saveFixedIncome(kind, v);
+      if (r.ok) { setMsg(null); setEditing(null); } else setMsg(r.error);
+    });
+
+  return (
+    <section data-tour="renda-fixa" className="card p-4">
+      <h2 className="text-lg font-bold">Renda fixa do mês</h2>
+      <p className="text-sm text-mute">Vale para todos os meses e já entra no Resumo.</p>
+      <ul className="mt-3 grid gap-2">
+        {ROWS.map((r) => (
+          <li key={r.kind} className="rounded-xl bg-wash p-3">
+            <div className="flex items-center justify-between gap-3">
+              <span className="min-w-0">
+                <span className="block font-semibold">{r.emoji} {r.title}</span>
+                <span className="block text-xs text-mute">{r.hint}</span>
+              </span>
+              <b className="display shrink-0 whitespace-nowrap text-lg">{brl(values[r.kind])}</b>
+            </div>
+            {editing === r.kind ? (
+              <div className="mt-2 grid gap-2">
+                <MoneyInput className="input" placeholder={r.title} value={val} onChange={setVal} autoFocus aria-label={r.title} />
+                <div className="flex gap-2">
+                  <button className="btn-ghost" disabled={pending} onClick={() => setEditing(null)}>Cancelar</button>
+                  <button className="btn flex-1" disabled={pending} onClick={() => save(r.kind)}>Salvar</button>
+                </div>
+              </div>
+            ) : (
+              <div className="-ml-3 mt-1">
+                <button className="btn-ghost px-2 text-sm" onClick={() => { setVal(moneyFromNumber(values[r.kind])); setMsg(null); setEditing(r.kind); }}>
+                  {values[r.kind] > 0 ? "Editar valor" : "Definir valor"}
+                </button>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      {msg && <p className="mt-2 rounded-lg bg-surface p-2 text-sm text-warn">{msg}</p>}
+    </section>
+  );
+}

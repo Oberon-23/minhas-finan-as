@@ -12,7 +12,7 @@ const STEPS: Step[] = [
   { emoji: "📊", title: "Seu mês num relance", body: "Veja o saldo, quanto entrou e quanto saiu. A barra mostra quanto cada um pagou.", target: "hero", href: "/" },
   { emoji: "📈", title: "Compare os meses", body: "O gráfico mostra gastos e renda dos últimos 6 meses.", tip: "Toque em um mês para abrir os números dele.", target: "grafico", href: "/" },
   { emoji: "🥧", title: "Para onde o dinheiro foi", body: "Os maiores gastos do mês aparecem em formato de pizza, com a porcentagem de cada um.", tip: "Toque numa fatia para destacá-la.", target: "pizza", href: "/" },
-  { emoji: "🧾", title: "Lançamentos", body: "Todo o histórico, dia a dia. Filtre por despesas ou receitas e toque num lançamento para editar ou excluir.", target: "filtros", href: "/transacoes" },
+  { emoji: "🧾", title: "Lançamentos", body: "No topo, informe o salário e o VA/VR do casal. Abaixo fica o histórico: filtre por despesas ou receitas e toque num lançamento para editar ou excluir.", target: "filtros", href: "/transacoes" },
   { emoji: "➕", title: "Lançar", body: "Registre uma despesa ou receita em segundos. Dá para digitar algo como “mercado 85,90 ontem” e o app preenche os campos.", tip: "Escolha um emoji para cada lançamento.", target: "lancar", href: "/transacoes" },
   { emoji: "📅", title: "Contas do mês", body: "Veja o que já foi pago, o que falta e o que venceu. Contas atrasadas ficam em vermelho, no topo.", target: "contas-hero", href: "/contas" },
   { emoji: "🔔", title: "Nova conta", body: "Cadastre aluguel, luz, internet e outras contas fixas com o dia do vencimento. No Resumo, ative lembretes e leve os vencimentos para a agenda.", target: "nova-conta", href: "/contas" },

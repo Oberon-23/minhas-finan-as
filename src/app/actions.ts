@@ -170,6 +170,14 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
   return error ? fail("Não foi possível salvar o orçamento.") : done();
 }
 
+export async function saveFixedIncome(kind: "salary" | "benefit", amount: number): Promise<Result> {
+  if (kind !== "salary" && kind !== "benefit") return fail("Tipo inválido.");
+  if (!(amount >= 0) || amount > 10_000_000) return fail("Informe um valor válido.");
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("fixed_income").upsert({ household_id: householdId, kind, amount: Math.round(amount * 100) / 100 }, { onConflict: "household_id,kind" });
+  return error ? fail("Não foi possível salvar.") : done();
+}
+
 export async function saveCategory(name: string, emoji: string): Promise<Result> {
   const n = capFirst(name.trim().slice(0, 30));
   const e = (emoji ?? "").trim();

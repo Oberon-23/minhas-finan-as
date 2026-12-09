@@ -19,6 +19,8 @@ export default function DashboardClient({
   txs,
   pending,
   budgets,
+  salary,
+  benefit,
 }: {
   month: string;
   windowStart: string;
@@ -26,6 +28,8 @@ export default function DashboardClient({
   txs: Transaction[]; // últimos 6 meses
   pending: BillRow[];
   budgets: { category: string; monthly_limit: number }[];
+  salary: number;
+  benefit: number;
 }) {
   const { emojiFor } = useCategories();
   const [cat, setCat] = useState<string | null>(null);
@@ -33,7 +37,8 @@ export default function DashboardClient({
   const f = txs;
   const cur = useMemo(() => f.filter((t) => t.date.startsWith(month)), [f, month]);
 
-  const income = cur.filter((t) => t.kind === "income").reduce((s, t) => s + t.amount, 0);
+  const fixed = salary + benefit;
+  const income = cur.filter((t) => t.kind === "income").reduce((s, t) => s + t.amount, 0) + fixed;
   const expense = cur.filter((t) => t.kind === "expense").reduce((s, t) => s + t.amount, 0);
 
   const prevMonth = shiftMonth(month, -1);
@@ -52,11 +57,11 @@ export default function DashboardClient({
         const mm = f.filter((t) => t.date.startsWith(key));
         return {
           key,
-          income: mm.filter((t) => t.kind === "income").reduce((s, t) => s + t.amount, 0),
+          income: mm.filter((t) => t.kind === "income").reduce((s, t) => s + t.amount, 0) + fixed,
           expense: mm.filter((t) => t.kind === "expense").reduce((s, t) => s + t.amount, 0),
         };
       }),
-    [f, windowStart],
+    [f, windowStart, fixed],
   );
 
   const active6 = series.filter((m) => m.expense > 0 || m.income > 0);
@@ -92,7 +97,7 @@ export default function DashboardClient({
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
         <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base">{brl(income)}</b></p>
+          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
           <p>
             <span className="text-on-hero-mute">Saiu </span><b className="text-base">{brl(expense)}</b>
             {delta !== null && (

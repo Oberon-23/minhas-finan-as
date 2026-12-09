@@ -45,7 +45,6 @@ function seed(): Db {
       if (date > `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`) return;
       transactions.push({ id: `t${n++}`, household_id: HH, kind, amount, category, description, date, paid_by, created_by: paid_by, created_at: `${date}T12:00:00Z` });
     };
-    add("income", "Salário", "Salário do casal", 6400, null as unknown as string, 5);
     base.forEach(([c, d, v, p, day]) => add("expense", c, d, ["Moradia", "Celular e internet", "Assinaturas", "Academia"].includes(c) ? v : Math.round(v * fac[back]), p, day));
   }
   const bill = (id: string, name: string, amount: number, due_day: number, cadence: string, annual_month: number | null, category: string) => ({
@@ -90,6 +89,10 @@ function seed(): Db {
     ],
     bill_payments: ["b1", "b2"].map((bill_id, i) => ({ id: `p${i}`, bill_id, household_id: HH, month: curMonth, transaction_id: null, paid_at: new Date().toISOString() })),
     categories: [],
+    fixed_income: [
+      { household_id: HH, kind: "salary", amount: 8500 },
+      { household_id: HH, kind: "benefit", amount: 0 },
+    ],
     budgets: [
       { household_id: HH, category: "Mercado", monthly_limit: 500 },
       { household_id: HH, category: "Alimentação fora", monthly_limit: 200 },
