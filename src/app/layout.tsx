@@ -1,0 +1,28 @@
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import SwRegister from "@/components/SwRegister";
+
+export const metadata: Metadata = {
+  title: "Casal Finanças",
+  description: "Gastos e contas da casa, só para nós dois.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Finanças", statusBarStyle: "default" },
+  icons: { apple: "/apple-touch-icon.png" },
+  robots: { index: false, follow: false },
+};
+
+export const viewport: Viewport = { themeColor: "#7c3aed", width: "device-width", initialScale: 1, viewportFit: "cover" };
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{if(localStorage.getItem("theme")==="dark")document.documentElement.classList.add("dark")}catch(e){}` }} />
+      </head>
+      <body className="min-h-dvh antialiased">
+        {children}
+        <SwRegister />
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,30 @@
+import { getContext } from "@/lib/data";
+import { validMonth } from "@/lib/bills";
+import { monthKey, monthRange } from "@/lib/format";
+import { EXPENSE_CATEGORIES } from "@/lib/categories";
+import MonthNav from "@/components/MonthNav";
+import BudgetEditor from "@/components/BudgetEditor";
+
+export default async function Orcamento({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+  const month = validMonth((await searchParams).m, monthKey());
+  const { sb } = await getContext();
+  const { from, to } = monthRange(month);
+  const [{ data: txs }, { data: budgets }] = await Promise.all([
+    sb.from("transactions").select("category,amount").eq("kind", "expense").gte("date", from).lte("date", to),
+    sb.from("budgets").select("category,monthly_limit"),
+  ]);
+  const spent = new Map<string, number>();
+  (txs ?? []).forEach((t) => spent.set(t.category, (spent.get(t.category) ?? 0) + Number(t.amount)));
+  const limits = new Map((budgets ?? []).map((b) => [b.category, Number(b.monthly_limit)]));
+
+  const items = EXPENSE_CATEGORIES.map((category) => ({ category, spent: spent.get(category) ?? 0, limit: limits.get(category) ?? null }))
+    .sort((a, b) => Number(!!b.limit) - Number(!!a.limit) || b.spent - a.spent);
+
+  return (
+    <div className="grid gap-3">
+      <MonthNav month={month} base="/orcamento" />
+      <p className="px-1 text-sm text-violet-900/60">Defina um limite por categoria. O resumo avisa quando passar de 80%.</p>
+      <BudgetEditor key={month} items={items} />
+    </div>
+  );
+}

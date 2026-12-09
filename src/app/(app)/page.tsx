@@ -1,0 +1,42 @@
+import { getContext } from "@/lib/data";
+import { billApplies, validMonth } from "@/lib/bills";
+import { monthKey, monthRange, shiftMonth, todayISO } from "@/lib/format";
+import MonthNav from "@/components/MonthNav";
+import DashboardClient from "@/components/DashboardClient";
+import type { Bill, Transaction } from "@/lib/types";
+
+export default async function Dashboard({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
+  const month = validMonth((await searchParams).m, monthKey());
+  const { sb, members } = await getContext();
+  const from = `${shiftMonth(month, -5)}-01`;
+  const { to } = monthRange(month);
+
+  const [{ data: txs }, { data: billsData }, { data: pays }, { data: budgetsData }] = await Promise.all([
+    sb.from("transactions").select("id,kind,amount,category,description,date,paid_by").gte("date", from).lte("date", to).limit(5000),
+    sb.from("bills").select("*").eq("active", true),
+    sb.from("bill_payments").select("bill_id").eq("month", month),
+    sb.from("budgets").select("category,monthly_limit"),
+  ]);
+
+  const list = ((txs ?? []) as Transaction[]).map((t) => ({ ...t, amount: Number(t.amount) }));
+  const paid = new Set((pays ?? []).map((p) => p.bill_id));
+  const today = todayISO();
+  const pending = ((billsData ?? []) as Bill[])
+    .filter((b) => billApplies(b, month) && !paid.has(b.id))
+    .sort((a, b) => a.due_day - b.due_day)
+    .map((b) => ({
+      id: b.id,
+      name: b.name,
+      due_day: b.due_day,
+      amount: Number(b.amount),
+      overdue: `${month}-${String(b.due_day).padStart(2, "0")}` < today,
+    }));
+  const budgets = (budgetsData ?? []).map((b) => ({ category: b.category as string, monthly_limit: Number(b.monthly_limit) }));
+
+  return (
+    <div className="grid gap-4">
+      <MonthNav month={month} base="/" />
+      <DashboardClient month={month} members={members} txs={list} pending={pending} budgets={budgets} />
+    </div>
+  );
+}

@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand: #7c3aed;
+  --color-brand-dark: #6d28d9;
+  --color-soft: #f5f0ff;
+}
+
+html, body { background: #faf7ff; color: #1f1b2e; }
+body { -webkit-tap-highlight-color: transparent; }
+input, select, button, textarea { font: inherit; }
+
+.card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-violet-100; }
+.input { @apply w-full rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-violet-200; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white active:bg-brand-dark disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium text-brand active:bg-soft; }
+.label { @apply mb-1 block text-sm font-medium text-violet-900/70; }
+
+/* ---------- Modo escuro ---------- */
+html.dark, html.dark body { background: #0f0e17; color: #ece9f7; color-scheme: dark; }
+.dark .bg-white, .dark .card, .dark .input, .dark .bg-white\/95 { background-color: #1a1826; }
+.dark .input { border-color: #3a3652; color: #ece9f7; }
+.dark .bg-soft, .dark .bg-violet-50, .dark .bg-violet-100 { background-color: #262336; }
+.dark .bg-amber-50 { background-color: #3a2f12; }
+.dark [class*="text-violet-900"] { color: #cfc9ea; }
+.dark .text-amber-900 { color: #fcd34d; }
+.dark .text-emerald-700 { color: #34d399; }
+.dark .text-rose-700 { color: #fb7185; }
+.dark .text-red-600 { color: #f87171; }
+.dark .text-amber-700 { color: #fbbf24; }
+.dark .ring-violet-100 { --tw-ring-color: #2d2a40; }
+.dark .border-violet-100, .dark .border-violet-200 { border-color: #2d2a40; }
+.dark .divide-violet-50 > :not(:last-child) { border-color: #2d2a40; }
+.dark .text-brand { color: #a78bfa; }
+.dark .btn-ghost { color: #a78bfa; }
+.dark option { background: #1a1826; }

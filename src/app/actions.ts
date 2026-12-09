@@ -1,0 +1,181 @@
+"use server";
+import { revalidatePath } from "next/cache";
+import { getContext } from "@/lib/data";
+import { DEFAULT_BILLS } from "@/lib/categories";
+import { monthRange, todayISO } from "@/lib/format";
+
+type Result = { ok: true } | { ok: false; error: string };
+const done = (): Result => {
+  revalidatePath("/", "layout");
+  return { ok: true };
+};
+const fail = (error: string): Result => ({ ok: false, error });
+
+export type TxInput = {
+  id?: string;
+  kind: "expense" | "income";
+  amount: number;
+  category: string;
+  description: string;
+  date: string;
+  paid_by: string | null;
+};
+
+function validTx(t: TxInput) {
+  if (!(t.amount > 0) || t.amount > 10_000_000) return "Informe um valor maior que zero.";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(t.date)) return "Data inválida.";
+  if (!t.category) return "Escolha uma categoria.";
+  return null;
+}
+
+export async function saveTransaction(t: TxInput): Promise<Result> {
+  const bad = validTx(t);
+  if (bad) return fail(bad);
+  const { sb, me, householdId } = await getContext();
+  const row = {
+    kind: t.kind,
+    amount: Math.round(t.amount * 100) / 100,
+    category: t.category,
+    description: t.description.trim().slice(0, 200),
+    date: t.date,
+    paid_by: t.paid_by,
+  };
+  const { error } = t.id
+    ? await sb.from("transactions").update(row).eq("id", t.id)
+    : await sb.from("transactions").insert({ ...row, household_id: householdId, created_by: me.id });
+  return error ? fail("Não foi possível salvar.") : done();
+}
+
+export async function deleteTransaction(id: string): Promise<Result> {
+  const { sb } = await getContext();
+  const { error } = await sb.from("transactions").delete().eq("id", id);
+  return error ? fail("Não foi possível excluir.") : done();
+}
+
+export type BillInput = {
+  id?: string;
+  name: string;
+  amount: number;
+  due_day: number;
+  cadence: "monthly" | "annual";
+  annual_month: number | null;
+  category: string;
+};
+
+export async function saveBill(b: BillInput): Promise<Result> {
+  if (!b.name.trim()) return fail("Dê um nome para a conta.");
+  if (!(b.due_day >= 1 && b.due_day <= 31)) return fail("Dia de vencimento inválido.");
+  if (b.cadence === "annual" && !(b.annual_month && b.annual_month >= 1 && b.annual_month <= 12)) return fail("Escolha o mês da cobrança anual.");
+  const { sb, householdId } = await getContext();
+  const row = {
+    name: b.name.trim().slice(0, 80),
+    amount: Math.max(0, Math.round((b.amount || 0) * 100) / 100),
+    due_day: b.due_day,
+    cadence: b.cadence,
+    annual_month: b.cadence === "annual" ? b.annual_month : null,
+    category: b.category,
+  };
+  const { error } = b.id
+    ? await sb.from("bills").update(row).eq("id", b.id)
+    : await sb.from("bills").insert({ ...row, household_id: householdId });
+  return error ? fail("Não foi possível salvar a conta.") : done();
+}
+
+export async function deleteBill(id: string): Promise<Result> {
+  const { sb } = await getContext();
+  const { error } = await sb.from("bills").delete().eq("id", id);
+  return error ? fail("Não foi possível excluir.") : done();
+}
+
+export async function seedDefaultBills(): Promise<Result> {
+  const { sb, householdId } = await getContext();
+  const { count } = await sb.from("bills").select("id", { count: "exact", head: true });
+  if (count) return fail("Já existem contas cadastradas.");
+  const rows = DEFAULT_BILLS.map((b) => ({
+    household_id: householdId,
+    name: b.name,
+    due_day: b.due_day,
+    cadence: b.cadence,
+    annual_month: "annual_month" in b ? b.annual_month : null,
+    category: b.category,
+    amount: 0,
+  }));
+  const { error } = await sb.from("bills").insert(rows);
+  return error ? fail("Não foi possível criar as contas.") : done();
+}
+
+/** Marca a conta como paga no mês e lança a despesa correspondente. */
+export async function payBill(billId: string, month: string, amount: number, paidBy: string | null): Promise<Result> {
+  if (!/^\d{4}-\d{2}$/.test(month)) return fail("Mês inválido.");
+  if (!(amount > 0)) return fail("Informe o valor pago.");
+  const { sb, me, householdId } = await getContext();
+  const { data: bill } = await sb.from("bills").select("id,name,category,due_day").eq("id", billId).single();
+  if (!bill) return fail("Conta não encontrada.");
+
+  const { data: existing } = await sb.from("bill_payments").select("id").eq("bill_id", billId).eq("month", month).maybeSingle();
+  if (existing) return fail("Esta conta já foi paga neste mês.");
+
+  const { to } = monthRange(month);
+  const today = todayISO();
+  const date = today.startsWith(month) ? today : `${month}-${String(Math.min(bill.due_day, Number(to.slice(8)))).padStart(2, "0")}`;
+
+  const { data: tx, error: e1 } = await sb
+    .from("transactions")
+    .insert({
+      household_id: householdId,
+      kind: "expense",
+      amount: Math.round(amount * 100) / 100,
+      category: bill.category,
+      description: bill.name,
+      date,
+      paid_by: paidBy,
+      created_by: me.id,
+    })
+    .select("id")
+    .single();
+  if (e1 || !tx) return fail("Não foi possível lançar o pagamento.");
+
+  const { error: e2 } = await sb.from("bill_payments").insert({ bill_id: billId, household_id: householdId, month, transaction_id: tx.id });
+  if (e2) {
+    await sb.from("transactions").delete().eq("id", tx.id);
+    return fail("Não foi possível registrar o pagamento.");
+  }
+  return done();
+}
+
+export async function unpayBill(billId: string, month: string): Promise<Result> {
+  const { sb } = await getContext();
+  const { data: p } = await sb.from("bill_payments").select("id,transaction_id").eq("bill_id", billId).eq("month", month).maybeSingle();
+  if (!p) return done();
+  await sb.from("bill_payments").delete().eq("id", p.id);
+  if (p.transaction_id) await sb.from("transactions").delete().eq("id", p.transaction_id);
+  return done();
+}
+
+export async function saveBudget(category: string, limit: number): Promise<Result> {
+  if (!category) return fail("Escolha uma categoria.");
+  const { sb, householdId } = await getContext();
+  if (!(limit > 0)) {
+    await sb.from("budgets").delete().eq("category", category);
+    return done();
+  }
+  const { error } = await sb
+    .from("budgets")
+    .upsert({ household_id: householdId, category, monthly_limit: Math.round(limit * 100) / 100 }, { onConflict: "household_id,category" });
+  return error ? fail("Não foi possível salvar o orçamento.") : done();
+}
+
+export async function renameMe(name: string): Promise<Result> {
+  const { sb, me } = await getContext();
+  const n = name.trim().slice(0, 40);
+  if (!n) return fail("Informe um nome.");
+  const { error } = await sb.from("profiles").update({ name: n }).eq("id", me.id);
+  return error ? fail("Não foi possível salvar.") : done();
+}
+
+export async function signOut() {
+  const { sb } = await getContext();
+  await sb.auth.signOut();
+  const { redirect } = await import("next/navigation");
+  redirect("/login");
+}
