@@ -193,11 +193,12 @@ export default function DashboardClient({
               {[
                 ["Gasto médio", brl(avgExpense)],
                 ["Renda média", brl(avgIncome)],
-                [maxMonth ? `Mês mais caro (${monthShort(maxMonth.key)})` : "Mês mais caro", maxMonth ? brl(maxMonth.expense) : "—"],
-              ].map(([k, v]) => (
+                ["Mês mais caro", maxMonth ? brl(maxMonth.expense) : "—", maxMonth ? monthShort(maxMonth.key) : ""],
+              ].map(([k, v, sub]) => (
                 <div key={k} className="flex items-baseline justify-between gap-3 rounded-xl bg-wash px-3 py-2.5 @[20rem]:block @[20rem]:p-3">
                   <dt className="text-xs text-mute">{k}</dt>
                   <dd className="display whitespace-nowrap @[20rem]:mt-0.5 text-[15px] font-bold leading-tight">{v}</dd>
+                  {sub && <dd className="text-xs text-mute @[20rem]:mt-0.5">{sub}</dd>}
                 </div>
               ))}
             </dl>
