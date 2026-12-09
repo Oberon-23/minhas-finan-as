@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
-import { saveBudget } from "@/app/actions";
+import { hideBudgetCategory, saveBudget } from "@/app/actions";
+import { useConfirm } from "./Confirm";
 import { brl, moneyFromNumber } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import { MoneyInput } from "./Fields";
@@ -8,7 +9,8 @@ import { emojiFor } from "@/lib/categories";
 
 type Item = { category: string; spent: number; limit: number | null };
 
-export default function BudgetEditor({ items }: { items: Item[] }) {
+export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hidden?: string[] }) {
+  const confirm = useConfirm();
   const [editing, setEditing] = useState<string | null>(null);
   const [val, setVal] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -65,20 +67,41 @@ export default function BudgetEditor({ items }: { items: Item[] }) {
             ) : (
               <div className="mt-2 flex gap-1">
                 <button className="btn-ghost px-2 text-sm" onClick={() => open(i)}>{i.limit ? "Editar" : "Definir limite"}</button>
-                {i.limit ? (
-                  <button
-                    className="btn-ghost px-2 text-sm text-neg"
-                    disabled={pending}
-                    onClick={() => confirm(`Excluir o limite de ${i.category}? Os lançamentos não serão apagados.`) && run(() => saveBudget(i.category, 0))}
-                  >
-                    Excluir
-                  </button>
-                ) : null}
+                <button
+                  className="btn-ghost px-2 text-sm text-neg"
+                  disabled={pending}
+                  onClick={async () => {
+                    const ok = await confirm(
+                      i.limit
+                        ? { title: `Excluir o limite de ${i.category}?`, body: "Os lançamentos dessa categoria não serão apagados.", emoji: emojiFor(i.category) }
+                        : { title: `Excluir ${i.category} do orçamento?`, body: "A categoria some desta lista. Os lançamentos não serão apagados e você pode restaurá-la depois.", emoji: emojiFor(i.category) },
+                    );
+                    if (ok) run(() => (i.limit ? saveBudget(i.category, 0) : hideBudgetCategory(i.category)));
+                  }}
+                >
+                  Excluir
+                </button>
               </div>
             )}
           </div>
         );
       })}
+      {hidden.length > 0 && (
+        <details className="group mt-1 rounded-2xl">
+          <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 font-semibold text-mute">
+            <span>Categorias excluídas <span className="font-normal">({hidden.length})</span></span>
+            <span className="text-sm text-cobalt group-open:hidden">Mostrar</span>
+          </summary>
+          <ul className="grid gap-2">
+            {hidden.map((c) => (
+              <li key={c} className="card flex items-center justify-between gap-3">
+                <span className="min-w-0 truncate font-medium">{emojiFor(c)} {c}</span>
+                <button className="btn-ghost px-2 text-sm text-cobalt" disabled={pending} onClick={() => run(() => saveBudget(c, 0))}>Restaurar</button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }

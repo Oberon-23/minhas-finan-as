@@ -6,6 +6,7 @@ import { EXPENSE_CATEGORIES } from "@/lib/categories";
 import { brl, moneyFromNumber, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { Bill, Profile } from "@/lib/types";
+import { useConfirm } from "./Confirm";
 
 const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -31,6 +32,7 @@ export default function BillsClient({
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const today = todayISO();
+  const confirm = useConfirm();
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
     start(async () => {
@@ -49,7 +51,7 @@ export default function BillsClient({
           const due = `${month}-${String(bill.due_day).padStart(2, "0")}`;
       const overdue = applies && !paid && due < today;
       return (
-        <li key={bill.id} className={`card ${!applies ? "opacity-50" : ""}`}>
+        <li key={bill.id} className={`card ${!applies ? "opacity-50" : ""} ${overdue ? "!border-neg/50 !bg-neg/[0.06]" : ""}`}>
           <div className="flex items-start justify-between gap-2">
             <div>
               <p className="font-semibold">{bill.name}</p>
@@ -59,10 +61,10 @@ export default function BillsClient({
               </p>
             </div>
             <div className="text-right">
-              <p className="font-bold">{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
+              <p className={`font-bold ${overdue ? "text-neg" : ""}`}>{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
               {applies && (
                 <span className={`text-xs font-semibold ${paid ? "text-pos" : overdue ? "text-neg" : "text-warn"}`}>
-                  {paid ? "✓ Paga" : overdue ? "Atrasada" : "A pagar"}
+                  {paid ? "✓ Paga" : overdue ? `Venceu há ${daysLate(due)} ${daysLate(due) === 1 ? "dia" : "dias"}` : "A pagar"}
                 </span>
               )}
             </div>
@@ -97,7 +99,7 @@ export default function BillsClient({
                 </button>
               )}
               {applies && paid && (
-                <button className="btn-ghost text-sm" disabled={pending} onClick={() => confirm("Desfazer o pagamento e excluir o lançamento?") && run(() => unpayBill(bill.id, month))}>
+                <button className="btn-ghost text-sm" disabled={pending} onClick={async () => (await confirm({ title: "Desfazer o pagamento?", body: "O lançamento criado por esse pagamento também será excluído.", confirmLabel: "Desfazer", emoji: "↩️" })) && run(() => unpayBill(bill.id, month))}>
                   Desfazer
                 </button>
               )}
@@ -108,8 +110,11 @@ export default function BillsClient({
       );
   };
 
+  const daysLate = (due: string) => Math.max(1, Math.round((Date.parse(`${today}T12:00:00`) - Date.parse(`${due}T12:00:00`)) / 86400000));
+  const isLate = (r: Row) => r.applies && !r.paid && `${month}-${String(r.bill.due_day).padStart(2, "0")}` < today;
   const byDue = (x: Row, y: Row) => x.bill.due_day - y.bill.due_day;
-  const toPay = rows.filter((r) => r.applies && !r.paid).sort(byDue);
+  const late = rows.filter(isLate).sort(byDue);
+  const toPay = rows.filter((r) => r.applies && !r.paid && !isLate(r)).sort(byDue);
   const paidRows = rows.filter((r) => r.applies && r.paid).sort(byDue);
   const other = rows.filter((r) => !r.applies).sort(byDue);
   const sum = (l: Row[]) => l.reduce((t, r) => t + r.bill.amount, 0);
@@ -125,11 +130,24 @@ export default function BillsClient({
       </div>
       {list.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-5 text-center text-mute">
-          {kind === "to-pay" ? "Tudo pago por aqui. 🎉" : "Nenhuma conta paga ainda neste mês."}
+          {kind === "to-pay" ? (late.length ? "Nada mais a vencer neste mês." : "Tudo pago por aqui. 🎉") : "Nenhuma conta paga ainda neste mês."}
         </p>
       ) : (
         <ul className="grid gap-2">{list.map(renderRow)}</ul>
       )}
+    </section>
+  );
+
+  const lateSection = late.length > 0 && (
+    <section className="grid gap-2 rounded-3xl border border-neg/40 bg-neg/[0.07] p-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 px-1 pt-1">
+        <h2 className="flex items-center gap-2 text-xl font-bold text-neg">
+          Contas vencidas
+          <span className="rounded-full bg-neg px-2.5 py-0.5 text-sm font-semibold text-white">{late.length}</span>
+        </h2>
+        <span className="text-sm text-neg">Total vencido <b className="display text-lg">{brl(sum(late))}</b></span>
+      </div>
+      <ul className="grid gap-2">{late.map(renderRow)}</ul>
     </section>
   );
 
@@ -154,6 +172,7 @@ export default function BillsClient({
 
       {!empty && (
         <>
+          {lateSection}
           {group("A pagar", "to-pay", toPay)}
           {group("Pagas", "paid", paidRows)}
           {other.length > 0 && (
@@ -226,7 +245,7 @@ export default function BillsClient({
             {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
             <div className="mt-4 flex gap-2">
               {editing.id && (
-                <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={() => confirm("Excluir esta conta?") && run(() => deleteBill(editing.id!), () => setEditing(null))}>
+                <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir esta conta?", body: "Ela deixa de aparecer nos próximos meses.", emoji: "🧾" })) && run(() => deleteBill(editing.id!), () => setEditing(null))}>
                   Excluir
                 </button>
               )}

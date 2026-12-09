@@ -15,16 +15,17 @@ export default async function Orcamento({ searchParams }: { searchParams: Promis
   ]);
   const spent = new Map<string, number>();
   (txs ?? []).forEach((t) => spent.set(t.category, (spent.get(t.category) ?? 0) + Number(t.amount)));
-  const limits = new Map((budgets ?? []).map((b) => [b.category, Number(b.monthly_limit)]));
+  const hidden = new Set((budgets ?? []).filter((b) => Number(b.monthly_limit) <= 0).map((b) => b.category as string));
+  const limits = new Map((budgets ?? []).filter((b) => Number(b.monthly_limit) > 0).map((b) => [b.category, Number(b.monthly_limit)]));
 
-  const items = EXPENSE_CATEGORIES.map((category) => ({ category, spent: spent.get(category) ?? 0, limit: limits.get(category) ?? null }))
+  const items = EXPENSE_CATEGORIES.filter((c) => !hidden.has(c)).map((category) => ({ category, spent: spent.get(category) ?? 0, limit: limits.get(category) ?? null }))
     .sort((a, b) => Number(!!b.limit) - Number(!!a.limit) || b.spent - a.spent);
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
       <MonthNav month={month} base="/orcamento" />
       <p className="px-1 text-sm text-mute">Defina um limite por categoria. O resumo avisa quando passar de 80%.</p>
-      <BudgetEditor key={month} items={items} />
+      <BudgetEditor key={month} items={items} hidden={[...hidden]} />
     </div>
   );
 }

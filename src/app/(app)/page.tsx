@@ -32,7 +32,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       amount: Number(b.amount),
       overdue: `${month}-${String(b.due_day).padStart(2, "0")}` < today,
     }));
-  const budgets = (budgetsData ?? []).map((b) => ({ category: b.category as string, monthly_limit: Number(b.monthly_limit) }));
+  const budgets = (budgetsData ?? []).filter((b) => Number(b.monthly_limit) > 0).map((b) => ({ category: b.category as string, monthly_limit: Number(b.monthly_limit) }));
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">

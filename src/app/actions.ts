@@ -165,6 +165,14 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
   return error ? fail("Não foi possível salvar o orçamento.") : done();
 }
 
+/** Tira a categoria da lista do Orçamento (limite 0 = oculta). Os lançamentos não mudam. */
+export async function hideBudgetCategory(category: string): Promise<Result> {
+  if (!category) return fail("Escolha uma categoria.");
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("budgets").upsert({ household_id: householdId, category, monthly_limit: 0 }, { onConflict: "household_id,category" });
+  return error ? fail("Não foi possível excluir a categoria.") : done();
+}
+
 export type GoalInput = { id?: string; name: string; emoji: string; target: number; monthly_plan: number };
 
 export async function saveGoal(gl: GoalInput): Promise<Result> {

@@ -1,5 +1,6 @@
 "use client";
 import { CapInput, MoneyInput } from "./Fields";
+import { useConfirm } from "./Confirm";
 import { moneyFromNumber } from "@/lib/format";
 import { useEffect, useState, useTransition } from "react";
 import { saveTransaction, deleteTransaction } from "@/app/actions";
@@ -26,6 +27,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   const [quick, setQuick] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const confirm = useConfirm();
 
   useEffect(() => {
     if (!open) return;
@@ -76,8 +78,8 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
     });
   }
 
-  function remove() {
-    if (!initial || !confirm("Excluir este lançamento?")) return;
+  async function remove() {
+    if (!initial || !(await confirm({ title: "Excluir este lançamento?", body: "Essa ação não pode ser desfeita.", emoji: "💸" }))) return;
     start(async () => {
       const r = await deleteTransaction(initial.id);
       if (r.ok) onClose();

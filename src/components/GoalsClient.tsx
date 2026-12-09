@@ -4,6 +4,7 @@ import { addDeposit, deleteGoal, saveGoal } from "@/app/actions";
 import { CapInput, MoneyInput } from "./Fields";
 import { Dot, personColor } from "./Person";
 import { IconPlus } from "./Icons";
+import { useConfirm } from "./Confirm";
 import { brl, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { GoalView, Profile } from "@/lib/types";
@@ -68,6 +69,7 @@ function Simulator({ goals, leftover }: { goals: GoalView[]; leftover: number })
 }
 
 export default function GoalsClient({ goals, members, meId, leftover }: { goals: GoalView[]; members: Member[]; meId: string; leftover: number }) {
+  const confirm = useConfirm();
   const [dep, setDep] = useState<{ goal: GoalView; mode: "in" | "out" } | null>(null);
   const [edit, setEdit] = useState<Partial<GoalView> | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
@@ -226,7 +228,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
             </div>
             {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}
             <div className="mt-4 flex gap-2">
-              {edit.id && <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={() => confirm("Excluir este objetivo e o histórico dele?") && run(() => deleteGoal(edit.id!), () => setEdit(null))}>Excluir</button>}
+              {edit.id && <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir este objetivo?", body: "Os depósitos já feitos nele também serão apagados.", emoji: "🎯" })) && run(() => deleteGoal(edit.id!), () => setEdit(null))}>Excluir</button>}
               <button type="button" className="btn-ghost" onClick={() => setEdit(null)}>Cancelar</button>
               <button className="btn flex-1" disabled={pending}>Salvar</button>
             </div>
