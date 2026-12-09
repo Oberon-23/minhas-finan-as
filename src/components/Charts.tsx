@@ -49,3 +49,44 @@ export function Bars({ data, current }: { data: MonthPoint[]; current: string })
     </>
   );
 }
+
+export type PieSlice = { label: string; value: number; color: string };
+
+/** Pizza (rosca) clicável. `active` destaca uma fatia; o centro mostra o total ou a fatia escolhida. */
+export function Pie({ data, active, onActive, centerLabel, centerValue }: { data: PieSlice[]; active: number | null; onActive: (i: number | null) => void; centerLabel: string; centerValue: string }) {
+  const total = data.reduce((s, d) => s + d.value, 0);
+  const r = 42, C = 2 * Math.PI * r;
+  let acc = 0;
+  return (
+    <svg viewBox="0 0 120 120" className="mx-auto w-full max-w-[210px]" role="img" aria-label="Maiores gastos do mês em pizza">
+      <circle cx="60" cy="60" r={r} fill="none" stroke="var(--color-line)" strokeWidth="18" />
+      {total > 0 &&
+        data.map((d, i) => {
+          const len = (d.value / total) * C;
+          const gap = data.length > 1 ? 1.2 : 0;
+          const el = (
+            <circle
+              key={d.label + i}
+              cx="60" cy="60" r={r} fill="none"
+              stroke={d.color}
+              strokeWidth={active === i ? 22 : 18}
+              strokeDasharray={`${Math.max(len - gap, 0)} ${C - Math.max(len - gap, 0)}`}
+              strokeDashoffset={-acc}
+              transform="rotate(-90 60 60)"
+              opacity={active !== null && active !== i ? 0.35 : 1}
+              style={{ cursor: "pointer", transition: "stroke-width .2s, opacity .2s" }}
+              onClick={() => onActive(active === i ? null : i)}
+              onMouseEnter={() => onActive(i)}
+              onMouseLeave={() => onActive(null)}
+            >
+              <title>{`${d.label}: ${brl(d.value)}`}</title>
+            </circle>
+          );
+          acc += len;
+          return el;
+        })}
+      <text x="60" y="56" pointerEvents="none" textAnchor="middle" fontSize="6.5" fill="var(--color-mute)">{centerLabel}</text>
+      <text x="60" y="67" pointerEvents="none" textAnchor="middle" fontSize="10" fontWeight="700" fill="var(--color-ink)">{centerValue}</text>
+    </svg>
+  );
+}

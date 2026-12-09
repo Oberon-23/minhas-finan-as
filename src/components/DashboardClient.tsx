@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import { Bars, type MonthPoint } from "./Charts";
+import { Bars, Pie, type MonthPoint, type PieSlice } from "./Charts";
 import PendingBills from "./PendingBills";
 import { Dot, personColor } from "./Person";
 import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
@@ -57,10 +57,17 @@ export default function DashboardClient({
     [f, windowStart],
   );
 
-  const detail = useMemo(() => {
-    const list = cur.filter((t) => t.kind === "expense" && (!cat || t.category === cat));
-    return list.sort((a, b) => b.amount - a.amount).slice(0, cat ? 20 : 5);
+  const [hot, setHot] = useState<number | null>(null);
+  const { top, rest, scopeTotal } = useMemo(() => {
+    const list = cur.filter((t) => t.kind === "expense" && (!cat || t.category === cat)).sort((a, b) => b.amount - a.amount);
+    const topList = list.slice(0, 5);
+    const total = list.reduce((s, t) => s + t.amount, 0);
+    return { top: topList, rest: total - topList.reduce((s, t) => s + t.amount, 0), scopeTotal: total };
   }, [cur, cat]);
+  const pieData: PieSlice[] = [
+    ...top.map((t, i) => ({ label: t.description || t.category, value: t.amount, color: PALETTE[i % PALETTE.length] })),
+    ...(rest > 0.005 ? [{ label: "Demais gastos", value: rest, color: "#b9ae98" }] : []),
+  ];
 
   const name = (id: string | null) => members.find((m) => m.id === id)?.name ?? "";
   const balance = income - expense;
@@ -168,7 +175,7 @@ export default function DashboardClient({
           )}
         </section>
 
-        <div className="grid content-start gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
           <section className="card p-5">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">Últimos 6 meses</h2>
@@ -186,23 +193,44 @@ export default function DashboardClient({
               <h2 className="text-xl font-bold">{cat ? `${emojiFor(cat)} ${cat}` : "Maiores gastos"}</h2>
               {cat && <button className="text-sm font-semibold text-cobalt" onClick={() => setCat(null)}>Ver todos</button>}
             </div>
-            {detail.length === 0 ? (
+            {pieData.length === 0 ? (
               <p className="text-mute">Sem gastos para mostrar.</p>
             ) : (
-              <ul className="divide-y divide-line">
-                {detail.map((t) => (
-                  <li key={t.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className="min-w-0">
-                      <span className="block truncate font-semibold">{t.description || t.category}</span>
-                      <span className="flex items-center gap-1.5 text-xs text-mute">
-                        {name(t.paid_by) && <Dot name={name(t.paid_by)} />}
-                        {dayLabel(t.date)}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}
+              <>
+                <Pie
+                  data={pieData}
+                  active={hot}
+                  onActive={setHot}
+                  centerLabel={hot !== null ? pieData[hot].label.slice(0, 18) : cat ?? "Total de gastos"}
+                  centerValue={brl(hot !== null ? pieData[hot].value : scopeTotal)}
+                />
+                <ul className="mt-3 divide-y divide-line">
+                  {top.map((t, i) => (
+                    <li key={t.id} onMouseEnter={() => setHot(i)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-lg py-2.5 transition ${hot === i ? "bg-wash" : ""}`}>
+                      <span className="flex min-w-0 items-center gap-3">
+                        <span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: pieData[i].color }} />
+                        <span className="min-w-0">
+                          <span className="block truncate font-semibold">{t.description || t.category}</span>
+                          <span className="flex items-center gap-1.5 text-xs text-mute">
+                            {name(t.paid_by) && <Dot name={name(t.paid_by)} />}
+                            {dayLabel(t.date)}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}
+                          </span>
+                        </span>
                       </span>
-                    </span>
-                    <b className="display shrink-0 text-lg">{brl(t.amount)}</b>
-                  </li>
-                ))}
-              </ul>
+                      <span className="shrink-0 text-right">
+                        <b className="display block text-lg leading-tight">{brl(t.amount)}</b>
+                        <span className="text-xs text-mute">{Math.round((t.amount / scopeTotal) * 100)}%</span>
+                      </span>
+                    </li>
+                  ))}
+                  {rest > 0.005 && (
+                    <li onMouseEnter={() => setHot(top.length)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-lg py-2.5 transition ${hot === top.length ? "bg-wash" : ""}`}>
+                      <span className="flex items-center gap-3 font-semibold text-mute"><span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: "#b9ae98" }} />Demais gastos</span>
+                      <span className="shrink-0 text-right"><b className="display block text-lg leading-tight text-ink">{brl(rest)}</b><span className="text-xs text-mute">{Math.round((rest / scopeTotal) * 100)}%</span></span>
+                    </li>
+                  )}
+                </ul>
+              </>
             )}
           </section>
         </div>
