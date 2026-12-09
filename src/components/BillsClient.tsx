@@ -102,7 +102,7 @@ export default function BillsClient({
                 </button>
               )}
               {applies && paid && (
-                <button className="btn-ghost text-sm" disabled={pending} onClick={async () => (await confirm({ title: "Desfazer o pagamento?", body: "O lançamento criado por esse pagamento também será excluído.", confirmLabel: "Desfazer", emoji: "↩️" })) && run(() => unpayBill(bill.id, month))}>
+                <button className="btn-ghost ml-3 !bg-sun-soft text-sm font-semibold !text-sun-ink" disabled={pending} onClick={async () => (await confirm({ title: "Desfazer o pagamento?", body: "O lançamento criado por esse pagamento também será excluído.", confirmLabel: "Desfazer", emoji: "↩️", tone: "warn" })) && run(() => unpayBill(bill.id, month))}>
                   Desfazer
                 </button>
               )}

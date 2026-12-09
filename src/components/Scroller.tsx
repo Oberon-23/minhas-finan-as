@@ -27,7 +27,7 @@ export default function Scroller({ className = "", children }: { className?: str
         ref={ref}
         onScroll={check}
         tabIndex={0}
-        className={`overflow-y-auto overscroll-contain pr-1 [scrollbar-width:thin] ${className}`}
+        className={`overflow-y-auto overscroll-contain pr-3.5 [scrollbar-width:thin] [scrollbar-color:var(--color-line)_transparent] ${className}`}
         style={more ? { WebkitMaskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)", maskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)" } : undefined}
       >
         {children}
