@@ -7,7 +7,7 @@ export const metadata: Metadata = {
   description: "Gastos e contas da casa, só para nós dois.",
   manifest: "/manifest.webmanifest",
   appleWebApp: { capable: true, title: "Contas Casal", statusBarStyle: "default" },
-  icons: { apple: "/apple-touch-icon.png" },
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
   robots: { index: false, follow: false },
 };
 

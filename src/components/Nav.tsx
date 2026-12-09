@@ -52,10 +52,8 @@ function Side() {
 export function Logo() {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="relative block h-7 w-11" aria-hidden>
-        <span className="absolute left-0 top-0 h-7 w-7 rounded-full bg-cobalt" />
-        <span className="absolute left-4 top-0 h-7 w-7 rounded-full bg-coral opacity-90" />
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src="/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl" />
       <span className="whitespace-nowrap font-display text-lg font-extrabold leading-none tracking-tight min-[360px]:text-xl">contas casal</span>
     </span>
   );
@@ -70,7 +68,8 @@ export default function Nav() {
         </div>
       </nav>
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface p-5 md:flex">
-        <div className="mb-8 px-1"><Logo /></div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-full.png" alt="Contas Casal" width={168} height={168} className="mx-auto mb-6 h-40 w-40 rounded-3xl" />
         <nav className="grid gap-1"><Suspense fallback={null}><Side /></Suspense></nav>
         <div className="mt-auto"><ThemeToggle /></div>
       </aside>
