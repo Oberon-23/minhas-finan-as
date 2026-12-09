@@ -12,6 +12,9 @@ Next.js 15 + Supabase (login e banco). Sem IA, sem chaves extras, sem bot.
 - **Orçamento**: limite por categoria com barra de progresso e alerta a partir de 80%.
 - **Privacidade**: só os e-mails da lista conseguem criar conta (bloqueado no banco) e todos os dados têm RLS.
 
+## Modo demonstração (sem Supabase)
+Sem as variáveis `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_ANON_KEY`, o app abre **sem login** com dados de exemplo em memória (voltam ao padrão quando o servidor reinicia). Serve para montar o layout antes de ligar o banco. Ao definir as duas variáveis, ele passa a usar o Supabase de verdade, com login.
+
 ## Colocando no ar (≈15 min)
 
 1. **Supabase**: crie um projeto grátis em supabase.com.
