@@ -126,7 +126,7 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
         <details className="group mt-1 rounded-2xl">
           <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 font-semibold text-mute">
             <span>Categorias excluídas <span className="font-normal">({hidden.length})</span></span>
-            <span className="text-sm text-cobalt group-open:hidden">Mostrar</span>
+            <span className="text-sm font-semibold text-cobalt"><span className="group-open:hidden">Mostrar ↓</span><span className="hidden group-open:inline">Recolher ↑</span></span>
           </summary>
           <ul className="grid gap-2">
             {hidden.map((c) => (

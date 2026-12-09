@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { Bars, Pie, type MonthPoint, type PieSlice } from "./Charts";
 import PendingBills from "./PendingBills";
 import { Dot, personColor } from "./Person";
-import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
+import { brl, dayLabel, monthShort, PALETTE, shiftMonth } from "@/lib/format";
 import { useCategories } from "./Categories";
 import { TourLink } from "./Tour";
 import Scroller from "./Scroller";
@@ -60,6 +60,10 @@ export default function DashboardClient({
     [f, windowStart],
   );
 
+  const active6 = series.filter((m) => m.expense > 0 || m.income > 0);
+  const avgExpense = active6.length ? active6.reduce((t, m) => t + m.expense, 0) / active6.length : 0;
+  const avgIncome = active6.length ? active6.reduce((t, m) => t + m.income, 0) / active6.length : 0;
+  const maxMonth = active6.reduce<MonthPoint | null>((mx, m) => (!mx || m.expense > mx.expense ? m : mx), null);
   const [hot, setHot] = useState<number | null>(null);
   const { top, rest, scopeTotal } = useMemo(() => {
     const list = cur.filter((t) => t.kind === "expense" && (!cat || t.category === cat)).sort((a, b) => b.amount - a.amount);
@@ -144,14 +148,14 @@ export default function DashboardClient({
         )}
       </section>
 
-      <div className="grid gap-5 max-md:order-2 md:grid-cols-[1.15fr_1fr] md:items-start">
-        <section className="card p-5">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+        <section className="card flex flex-col p-5">
           <h2 className="mb-4 text-xl font-bold">Para onde foi</h2>
           {slices.length === 0 ? (
             <p className="text-mute">Nenhum gasto neste mês. Toque em Lançar para adicionar.</p>
           ) : (
-            <Scroller className="max-h-[17rem]">
-            <ul className="grid gap-1">
+            <Scroller fill className="max-h-[17rem] md:max-h-[26rem]">
+            <ul className="grid min-h-full content-between gap-1">
               {slices.map((s) => (
                 <li key={s.label}>
                   <button
@@ -174,7 +178,7 @@ export default function DashboardClient({
           )}
         </section>
 
-        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
+        <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 md:contents">
           <section data-tour="grafico" className="card p-5">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">Últimos 6 meses</h2>
@@ -185,6 +189,18 @@ export default function DashboardClient({
             </div>
             <Bars data={series} current={month} />
             <p className="mt-1 text-center text-xs text-mute">Toque em um mês para abrir.</p>
+            <dl className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
+              {[
+                ["Gasto médio", brl(avgExpense)],
+                ["Renda média", brl(avgIncome)],
+                ["Mês mais caro", maxMonth ? `${monthShort(maxMonth.key)} · ${brl(maxMonth.expense)}` : "—"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-xl bg-wash p-3">
+                  <dt className="text-xs text-mute">{k}</dt>
+                  <dd className="display mt-0.5 text-[15px] font-bold leading-tight">{v}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
 
           <section data-tour="pizza" className="card p-5">
@@ -235,14 +251,13 @@ export default function DashboardClient({
             )}
           </section>
         </div>
-      </div>
 
       {(pending.length > 0 || alerts.length > 0) && (
-        <div className="grid gap-5 max-md:order-1 md:grid-cols-2">
-          {pending.length > 0 && <PendingBills rows={pending} month={month} />}
+        <div className="grid gap-5 max-md:order-first md:contents">
+          {pending.length > 0 && <div className={alerts.length > 0 ? "md:col-span-2" : "md:col-span-2 xl:col-span-3"}><PendingBills rows={pending} month={month} /></div>}
 
           {alerts.length > 0 && (
-            <section className="card p-5">
+            <section className="card p-5 md:col-span-2 xl:col-span-1">
               <h2 className="mb-3 text-xl font-bold">Orçamento no limite</h2>
               <ul className="grid gap-3">
                 {alerts.map((a) => (
@@ -259,6 +274,8 @@ export default function DashboardClient({
           )}
         </div>
       )}
+      </div>
+
       <div className="col-span-full pt-2 text-center max-md:order-last md:hidden"><TourLink /></div>
     </div>
   );

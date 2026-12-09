@@ -97,7 +97,7 @@ export default function BillsClient({
           ) : (
             <div className="-ml-3 mt-2 flex gap-1">
               {applies && !paid && (
-                <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
+                <button className="btn-ghost ml-3 !bg-pos/15 text-sm font-semibold !text-pos" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
                   Marcar como paga
                 </button>
               )}
@@ -182,7 +182,7 @@ export default function BillsClient({
             <details className="group rounded-2xl">
               <summary className="flex cursor-pointer list-none items-center justify-between px-1 py-2 font-semibold text-mute">
                 <span>Não vencem neste mês <span className="font-normal">({other.length})</span></span>
-                <span className="text-sm text-cobalt group-open:hidden">Mostrar</span>
+                <span className="text-sm font-semibold text-cobalt"><span className="group-open:hidden">Mostrar ↓</span><span className="hidden group-open:inline">Recolher ↑</span></span>
               </summary>
               <ul className="mt-1 grid gap-2">{other.map(renderRow)}</ul>
             </details>

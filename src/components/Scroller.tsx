@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 /** Área com rolagem vertical (toque no celular, roda do mouse no computador) e um esmaecido no rodapé enquanto houver mais conteúdo. */
-export default function Scroller({ className = "", children }: { className?: string; children: React.ReactNode }) {
+export default function Scroller({ className = "", fill = false, children }: { className?: string; fill?: boolean; children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -25,12 +25,12 @@ export default function Scroller({ className = "", children }: { className?: str
   }, [check, children]);
 
   return (
-    <div className="relative">
+    <div className={fill ? "flex min-h-0 flex-1 flex-col" : "relative"}>
       <div
         ref={ref}
         onScroll={check}
         tabIndex={0}
-        className={`overflow-y-auto overscroll-contain pr-3.5 [scrollbar-width:thin] [scrollbar-color:var(--color-line)_transparent] ${className}`}
+        className={`${fill ? "min-h-0 flex-1" : ""} overflow-y-auto overscroll-contain pr-3.5 [scrollbar-width:thin] [scrollbar-color:var(--color-line)_transparent] ${className}`}
         style={more ? { WebkitMaskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)", maskImage: "linear-gradient(to bottom, #000 calc(100% - 28px), transparent)" } : undefined}
       >
         {children}

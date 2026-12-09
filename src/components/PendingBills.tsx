@@ -79,7 +79,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
   const hello = late.length > 0 ? "Vamos colocar as atrasadas em dia?" : soon ? "Fique de olho: tem conta chegando 👀" : "Tudo tranquilo por enquanto 😌";
 
   return (
-    <section className="rounded-3xl border border-sun/50 bg-sun-soft p-5">
+    <section className="@container rounded-3xl border border-sun/50 bg-sun-soft p-5">
       <div className="mb-4 flex items-start justify-between gap-3">
         <div>
           <h2 className="text-xl font-bold">Contas a pagar</h2>
@@ -88,6 +88,8 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
         <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 text-sm font-bold text-[#14161c] transition active:scale-95">Ver todas</Link>
       </div>
 
+      <div className="grid gap-x-6 @2xl:grid-cols-2">
+        <div>
       {late.length > 0 && (
         <Link href={`/contas?m=${month}`} className="hov-lift mb-3 flex items-center justify-between gap-3 rounded-2xl bg-surface px-4 py-3">
           <span className="font-semibold">⚠️ {late.length} {late.length === 1 ? "conta passou" : "contas passaram"} do vencimento</span>
@@ -137,6 +139,8 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
       )}
       {note && <p className="mb-3 rounded-xl bg-surface p-3 text-sm text-mute">{note}</p>}
 
+        </div>
+        <div className="@2xl:col-start-2 @2xl:row-span-2 @2xl:row-start-1">
       <ul className="grid gap-2">
         {list.map((b) => {
           const d = daysTo(b.due_day);
@@ -161,13 +165,18 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
         })}
       </ul>
 
-      <a href="/agenda.ics" download className="mt-4 flex items-center gap-3 rounded-2xl border border-sun/60 bg-surface p-3 transition active:scale-[.99]">
+        </div>
+        <div className="@2xl:col-start-1 @2xl:row-start-2">
+      <a href="/agenda.ics" download className="hov-lift mt-4 flex items-center gap-3 rounded-2xl border border-sun/60 bg-surface p-3 transition active:scale-[.99]">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sun text-xl" aria-hidden>📅</span>
         <span className="min-w-0 flex-1">
           <span className="block font-semibold leading-snug">Levar para a agenda</span>
           <span className="text-sm text-mute">Baixe o arquivo e abra no Google Agenda. O Muse avisa pelos eventos de lá.</span>
         </span>
       </a>
+
+        </div>
+      </div>
 
       <div className="mt-3 flex items-baseline justify-between px-1 text-sm">
         <span className="text-sun-ink">{rows.length > SHOW ? `+ ${rows.length - SHOW} ${rows.length - SHOW === 1 ? "conta" : "contas"} · ` : ""}Total em aberto</span>

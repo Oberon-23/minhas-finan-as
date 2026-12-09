@@ -91,7 +91,8 @@ option { background: var(--color-surface); }
 
 /* Hover (só em aparelhos com mouse) */
 @media (hover: hover) {
-  button:not(:disabled), a[href], summary, [role="tab"] { cursor: pointer; }
+  button:not(:disabled), a[href], summary, [role="tab"], [role="button"] { cursor: pointer; }
+  :where(button:not(:disabled)):hover { filter: brightness(.96); }
   button:disabled { cursor: not-allowed; }
   .btn:hover:not(:disabled) { filter: brightness(1.18); }
   .btn-ghost:hover:not(:disabled) { background: var(--color-wash); }
