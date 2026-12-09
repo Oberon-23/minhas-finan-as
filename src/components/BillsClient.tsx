@@ -2,7 +2,7 @@
 import { useState, useTransition } from "react";
 import { deleteBill, payBill, saveBill, seedDefaultBills, unpayBill } from "@/app/actions";
 import { CapInput, MoneyInput } from "./Fields";
-import { EXPENSE_CATEGORIES } from "@/lib/categories";
+import { useCategories } from "./Categories";
 import { brl, moneyFromNumber, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import type { Bill, Profile } from "@/lib/types";
@@ -33,6 +33,7 @@ export default function BillsClient({
   const [pending, start] = useTransition();
   const today = todayISO();
   const confirm = useConfirm();
+  const { expense } = useCategories();
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string }>, after?: () => void) =>
     start(async () => {
@@ -238,7 +239,7 @@ export default function BillsClient({
               <div>
                 <label className="label">Categoria</label>
                 <select className="input" name="category" defaultValue={editing.category ?? "Contas da casa"}>
-                  {EXPENSE_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                  {expense.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </div>
             </div>

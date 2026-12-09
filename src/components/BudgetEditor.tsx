@@ -1,16 +1,19 @@
 "use client";
 import { useState, useTransition } from "react";
-import { hideBudgetCategory, saveBudget } from "@/app/actions";
+import { deleteCategory, hideBudgetCategory, saveBudget } from "@/app/actions";
+import CategorySheet from "./CategorySheet";
 import { useConfirm } from "./Confirm";
 import { brl, moneyFromNumber } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import { MoneyInput } from "./Fields";
-import { emojiFor } from "@/lib/categories";
+import { useCategories } from "./Categories";
 
 type Item = { category: string; spent: number; limit: number | null };
 
 export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hidden?: string[] }) {
   const confirm = useConfirm();
+  const { emojiFor, isCustom } = useCategories();
+  const [sheet, setSheet] = useState<{ name: string; emoji: string } | "new" | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [val, setVal] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -25,6 +28,8 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
+      <button className="btn-ghost justify-self-start text-sm font-semibold text-cobalt" onClick={() => setSheet("new")}>+ Nova categoria</button>
+      {sheet && <CategorySheet initial={sheet === "new" ? undefined : sheet} onClose={() => setSheet(null)} />}
       {msg && <p className="rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}
       {items.map((i) => {
         const pct = i.limit ? Math.min(100, (i.spent / i.limit) * 100) : 0;
@@ -67,16 +72,19 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
             ) : (
               <div className="mt-2 flex gap-1">
                 <button className="btn-ghost px-2 text-sm" onClick={() => open(i)}>{i.limit ? "Editar" : "Definir limite"}</button>
+                {isCustom(i.category) && <button className="btn-ghost px-2 text-sm" onClick={() => setSheet({ name: i.category, emoji: emojiFor(i.category) })}>Trocar emoji</button>}
                 <button
                   className="btn-ghost px-2 text-sm text-neg"
                   disabled={pending}
                   onClick={async () => {
                     const ok = await confirm(
-                      i.limit
+                      isCustom(i.category)
+                        ? { title: `Excluir a categoria ${i.category}?`, body: "Ela some das listas. Os lançamentos já feitos continuam existindo.", emoji: emojiFor(i.category) }
+                        : i.limit
                         ? { title: `Excluir o limite de ${i.category}?`, body: "Os lançamentos dessa categoria não serão apagados.", emoji: emojiFor(i.category) }
                         : { title: `Excluir ${i.category} do orçamento?`, body: "A categoria some desta lista. Os lançamentos não serão apagados e você pode restaurá-la depois.", emoji: emojiFor(i.category) },
                     );
-                    if (ok) run(() => (i.limit ? saveBudget(i.category, 0) : hideBudgetCategory(i.category)));
+                    if (ok) run(() => (isCustom(i.category) ? deleteCategory(i.category) : i.limit ? saveBudget(i.category, 0) : hideBudgetCategory(i.category)));
                   }}
                 >
                   Excluir

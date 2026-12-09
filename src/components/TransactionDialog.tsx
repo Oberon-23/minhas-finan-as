@@ -4,7 +4,9 @@ import { useConfirm } from "./Confirm";
 import { moneyFromNumber } from "@/lib/format";
 import { useEffect, useState, useTransition } from "react";
 import { saveTransaction, deleteTransaction } from "@/app/actions";
-import { categoriesFor, type Kind } from "@/lib/categories";
+import type { Kind } from "@/lib/categories";
+import { useCategories } from "./Categories";
+import CategorySheet from "./CategorySheet";
 import { parseAmount, parseEntry } from "@/lib/parse";
 import { todayISO } from "@/lib/format";
 import type { Profile, Transaction } from "@/lib/types";
@@ -28,6 +30,8 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const confirm = useConfirm();
+  const { expense, income, emojiFor } = useCategories();
+  const [newCat, setNewCat] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -51,6 +55,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   }, [open, initial, meId]);
 
   if (!open) return null;
+  const categoriesFor = (k: Kind): readonly string[] => (k === "income" ? income : expense);
   const cats = categoriesFor(kind);
 
   function applyEntry(e: { kind: Kind; amount: number | null; description: string; category: string; date: string }) {
@@ -146,8 +151,9 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
             <div>
               <label className="label">Categoria</label>
               <select className="input" value={category} onChange={(e) => setCategory(e.target.value)}>
-                {cats.map((c) => <option key={c}>{c}</option>)}
+                {cats.map((c) => <option key={c} value={c}>{emojiFor(c)} {c}</option>)}
               </select>
+              {kind === "expense" && <button type="button" className="mt-1.5 text-sm font-semibold text-cobalt" onClick={() => setNewCat(true)}>+ Nova categoria</button>}
             </div>
             <div>
               <label className="label">Data</label>
@@ -162,6 +168,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
           </div>
         </div>
 
+        {newCat && <CategorySheet onClose={() => setNewCat(false)} onSaved={(n) => setCategory(n)} />}
         {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
 
         <div className="mt-4 flex gap-2">

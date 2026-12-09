@@ -3,7 +3,7 @@ import { useState } from "react";
 import TransactionDialog from "./TransactionDialog";
 import { Dot } from "./Person";
 import { brl, dayLabel } from "@/lib/format";
-import { emojiFor } from "@/lib/categories";
+import { useCategories } from "./Categories";
 import type { Profile, Transaction } from "@/lib/types";
 
 export default function TransactionList({
@@ -15,6 +15,7 @@ export default function TransactionList({
   members: Pick<Profile, "id" | "name">[];
   meId: string;
 }) {
+  const { emojiFor } = useCategories();
   const [editing, setEditing] = useState<Transaction | null>(null);
   const name = (id: string | null) => members.find((m) => m.id === id)?.name ?? "";
 

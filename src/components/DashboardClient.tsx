@@ -4,7 +4,7 @@ import { Bars, Pie, type MonthPoint, type PieSlice } from "./Charts";
 import PendingBills from "./PendingBills";
 import { Dot, personColor } from "./Person";
 import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
-import { emojiFor } from "@/lib/categories";
+import { useCategories } from "./Categories";
 import type { Profile, Transaction } from "@/lib/types";
 
 type BillRow = { id: string; name: string; due_day: number; amount: number; overdue: boolean };
@@ -25,6 +25,7 @@ export default function DashboardClient({
   pending: BillRow[];
   budgets: { category: string; monthly_limit: number }[];
 }) {
+  const { emojiFor } = useCategories();
   const [person, setPerson] = useState<string>("all");
   const [cat, setCat] = useState<string | null>(null);
 

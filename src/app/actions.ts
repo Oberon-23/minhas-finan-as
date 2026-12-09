@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/data";
-import { DEFAULT_BILLS } from "@/lib/categories";
+import { DEFAULT_BILLS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
 import { capFirst, monthRange, todayISO } from "@/lib/format";
 
 type Result = { ok: true } | { ok: false; error: string };
@@ -163,6 +163,24 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
     .from("budgets")
     .upsert({ household_id: householdId, category, monthly_limit: Math.round(limit * 100) / 100 }, { onConflict: "household_id,category" });
   return error ? fail("Não foi possível salvar o orçamento.") : done();
+}
+
+export async function saveCategory(name: string, emoji: string): Promise<Result> {
+  const n = capFirst(name.trim().slice(0, 30));
+  const e = (emoji ?? "").trim();
+  if (!n) return fail("Dê um nome para a categoria.");
+  if (!e) return fail("Escolha um emoji.");
+  if ((EXPENSE_CATEGORIES as readonly string[]).includes(n) || (INCOME_CATEGORIES as readonly string[]).includes(n)) return fail("Já existe uma categoria com esse nome.");
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("categories").upsert({ household_id: householdId, name: n, emoji: e }, { onConflict: "household_id,name" });
+  return error ? fail("Não foi possível salvar a categoria.") : done();
+}
+
+export async function deleteCategory(name: string): Promise<Result> {
+  const { sb } = await getContext();
+  await sb.from("categories").delete().eq("name", name);
+  await sb.from("budgets").delete().eq("category", name);
+  return done();
 }
 
 /** Tira a categoria da lista do Orçamento (limite 0 = oculta). Os lançamentos não mudam. */

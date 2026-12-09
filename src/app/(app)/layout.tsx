@@ -3,13 +3,17 @@ import Nav, { Logo } from "@/components/Nav";
 import AddButton from "@/components/AddButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ConfirmProvider } from "@/components/Confirm";
+import { CategoriesProvider } from "@/components/Categories";
 
 export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
-  const { me, members } = await getContext();
+  const { me, members, sb } = await getContext();
+  const { data: cats } = await sb.from("categories").select("name,emoji").order("created_at");
+  const custom = (cats ?? []).map((c) => ({ name: c.name as string, emoji: c.emoji as string }));
   return (
     <ConfirmProvider>
+    <CategoriesProvider custom={custom}>
     <div className="mx-auto min-h-dvh max-w-md px-4 pb-40 pt-4 md:ml-60 md:max-w-5xl md:px-10 md:pb-24 md:pt-8">
       <header className="mb-5 flex items-center justify-between">
         <span className="md:hidden"><Logo /></span>
@@ -23,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <AddButton members={members} meId={me.id} />
       <Nav />
     </div>
+    </CategoriesProvider>
     </ConfirmProvider>
   );
 }

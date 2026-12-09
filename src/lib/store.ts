@@ -90,6 +90,7 @@ function seed(): Db {
       bill("b7", "Internet", 99, 10, "monthly", null, "Celular e internet"),
     ],
     bill_payments: ["b1", "b2"].map((bill_id, i) => ({ id: `p${i}`, bill_id, household_id: HH, month: curMonth, transaction_id: null, paid_at: new Date().toISOString() })),
+    categories: [],
     budgets: [
       { household_id: HH, category: "Mercado", monthly_limit: 500 },
       { household_id: HH, category: "Alimentação fora", monthly_limit: 200 },
