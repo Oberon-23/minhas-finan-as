@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { TourLink } from "./Tour";
 import { IconBill, IconHome, IconList, IconSave, IconTarget } from "./Icons";
@@ -19,9 +19,12 @@ const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamento
 function useItems() {
   const path = usePathname();
   const m = useSearchParams().get("m");
+  const [go, setGo] = useState<string | null>(null);
+  useEffect(() => setGo(null), [path]);
   return ITEMS.map((i) => ({
     ...i,
-    active: i.href === "/" ? path === "/" : path.startsWith(i.href),
+    go: () => setGo(i.href),
+    active: go ? go === i.href : i.href === "/" ? path === "/" : path.startsWith(i.href),
     to: m ? `${i.href}?m=${m}` : i.href,
   }));
 }
@@ -29,8 +32,8 @@ function useItems() {
 function Bottom() {
   return (
     <>
-      {useItems().map(({ Icon, ...i }) => (
-        <Link key={i.href} href={i.to} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
+      {useItems().map(({ Icon, go, ...i }) => (
+        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
           <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
           {i.label}
         </Link>
@@ -42,8 +45,8 @@ function Bottom() {
 function Side() {
   return (
     <>
-      {useItems().map(({ Icon, ...i }) => (
-        <Link key={i.href} href={i.to} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
+      {useItems().map(({ Icon, go, ...i }) => (
+        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
           <Icon />
           {i.label}
         </Link>

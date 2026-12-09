@@ -148,8 +148,8 @@ export default function DashboardClient({
         )}
       </section>
 
-      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        <section className="card flex flex-col p-5">
+      <div className="@container"><div className="grid gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3">
+        <section className="card flex min-w-0 flex-col p-5">
           <h2 className="mb-4 text-xl font-bold">Para onde foi</h2>
           {slices.length === 0 ? (
             <p className="text-mute">Nenhum gasto neste mês. Toque em Lançar para adicionar.</p>
@@ -179,7 +179,7 @@ export default function DashboardClient({
         </section>
 
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5 md:contents">
-          <section data-tour="grafico" className="card p-5">
+          <section data-tour="grafico" className="card @container p-5">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">Últimos 6 meses</h2>
               <span className="flex items-center gap-3 text-xs text-mute">
@@ -189,21 +189,21 @@ export default function DashboardClient({
             </div>
             <Bars data={series} current={month} />
             <p className="mt-1 text-center text-xs text-mute">Toque em um mês para abrir.</p>
-            <dl className="mt-4 grid grid-cols-1 gap-2 min-[360px]:grid-cols-3">
+            <dl className="mt-4 grid gap-2 @[20rem]:grid-cols-3">
               {[
                 ["Gasto médio", brl(avgExpense)],
                 ["Renda média", brl(avgIncome)],
-                ["Mês mais caro", maxMonth ? `${monthShort(maxMonth.key)} · ${brl(maxMonth.expense)}` : "—"],
+                [maxMonth ? `Mês mais caro (${monthShort(maxMonth.key)})` : "Mês mais caro", maxMonth ? brl(maxMonth.expense) : "—"],
               ].map(([k, v]) => (
-                <div key={k} className="rounded-xl bg-wash p-3">
+                <div key={k} className="flex items-baseline justify-between gap-3 rounded-xl bg-wash px-3 py-2.5 @[20rem]:block @[20rem]:p-3">
                   <dt className="text-xs text-mute">{k}</dt>
-                  <dd className="display mt-0.5 text-[15px] font-bold leading-tight">{v}</dd>
+                  <dd className="display whitespace-nowrap @[20rem]:mt-0.5 text-[15px] font-bold leading-tight">{v}</dd>
                 </div>
               ))}
             </dl>
           </section>
 
-          <section data-tour="pizza" className="card p-5">
+          <section data-tour="pizza" className="card @container p-5 @2xl:col-span-2 @5xl:col-span-1">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">{cat ? `${emojiFor(cat)} ${cat}` : "Maiores gastos"}</h2>
               {cat && <button className="text-sm font-semibold text-cobalt" onClick={() => setCat(null)}>Ver todos</button>}
@@ -211,7 +211,7 @@ export default function DashboardClient({
             {pieData.length === 0 ? (
               <p className="text-mute">Sem gastos para mostrar.</p>
             ) : (
-              <>
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-x-8 @xl:grid-cols-2 @xl:items-center">
                 <Pie
                   data={pieData}
                   active={hot}
@@ -234,7 +234,7 @@ export default function DashboardClient({
                         </span>
                       </span>
                       <span className="shrink-0 text-right">
-                        <b className="display block text-lg leading-tight">{brl(t.amount)}</b>
+                        <b className="display block whitespace-nowrap text-base leading-tight">{brl(t.amount)}</b>
                         <span className="text-xs text-mute">{Math.round((t.amount / scopeTotal) * 100)}%</span>
                       </span>
                     </li>
@@ -242,22 +242,22 @@ export default function DashboardClient({
                   {rest > 0.005 && (
                     <li onMouseEnter={() => setHot(top.length)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 transition ${hot === top.length ? "bg-wash" : ""}`}>
                       <span className="flex items-center gap-3 font-semibold text-mute"><span aria-hidden className="h-3 w-3 shrink-0 rounded-full" style={{ background: "#b9ae98" }} />Demais gastos</span>
-                      <span className="shrink-0 text-right"><b className="display block text-lg leading-tight text-ink">{brl(rest)}</b><span className="text-xs text-mute">{Math.round((rest / scopeTotal) * 100)}%</span></span>
+                      <span className="shrink-0 text-right"><b className="display block whitespace-nowrap text-base leading-tight text-ink">{brl(rest)}</b><span className="text-xs text-mute">{Math.round((rest / scopeTotal) * 100)}%</span></span>
                     </li>
                   )}
                 </ul>
                 </Scroller>
-              </>
+              </div>
             )}
           </section>
         </div>
 
       {(pending.length > 0 || alerts.length > 0) && (
         <div className="grid gap-5 max-md:order-first md:contents">
-          {pending.length > 0 && <div className={alerts.length > 0 ? "md:col-span-2" : "md:col-span-2 xl:col-span-3"}><PendingBills rows={pending} month={month} /></div>}
+          {pending.length > 0 && <div className={alerts.length > 0 ? "@2xl:col-span-2" : "@2xl:col-span-2 @5xl:col-span-3"}><PendingBills rows={pending} month={month} /></div>}
 
           {alerts.length > 0 && (
-            <section className="card p-5 md:col-span-2 xl:col-span-1">
+            <section className="card p-5 @2xl:col-span-2 @5xl:col-span-1">
               <h2 className="mb-3 text-xl font-bold">Orçamento no limite</h2>
               <ul className="grid gap-3">
                 {alerts.map((a) => (
@@ -274,6 +274,7 @@ export default function DashboardClient({
           )}
         </div>
       )}
+      </div>
       </div>
 
       <div className="col-span-full pt-2 text-center max-md:order-last md:hidden"><TourLink /></div>

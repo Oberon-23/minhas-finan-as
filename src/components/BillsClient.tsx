@@ -97,7 +97,7 @@ export default function BillsClient({
           ) : (
             <div className="-ml-3 mt-2 flex gap-1">
               {applies && !paid && (
-                <button className="btn-ghost ml-3 !bg-pos/15 text-sm font-semibold !text-pos" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
+                <button className="btn-ghost ml-3 !bg-pos/20 text-sm font-semibold !text-ink" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
                   Marcar como paga
                 </button>
               )}
