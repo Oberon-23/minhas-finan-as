@@ -55,6 +55,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
   };
 
   const list = rows.slice(0, 6);
+  const active = rows.filter((r) => on.includes(r.id));
   const next = list[0];
   const nd = next ? daysTo(next.due_day) : null;
   const urgent = next && (next.overdue || (nd !== null && nd <= 2));
@@ -81,6 +82,26 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
             <Bell on={on.includes(next.id)} />
             {on.includes(next.id) ? "Lembrando" : "Lembrar"}
           </button>
+        </div>
+      )}
+      {active.length > 0 && (
+        <div className="mb-3 rounded-2xl border border-line p-3">
+          <p className="mb-2 flex items-center gap-2 text-sm font-semibold"><span className="text-cobalt"><Bell on /></span>Lembretes ativos ({active.length})</p>
+          <ul className="flex flex-wrap gap-2">
+            {active.map((r) => {
+              const d = daysTo(r.due_day);
+              const soon = r.overdue || (d !== null && d <= 2);
+              return (
+                <li key={r.id}>
+                  <button onClick={() => toggle(r.id)} aria-label={`Remover lembrete de ${r.name}`} className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${soon ? "bg-lime text-[#14161c]" : "bg-wash"}`}>
+                    {r.name}
+                    <span className="font-normal opacity-70">{when(d, r.overdue) || `dia ${r.due_day}`}</span>
+                    <span aria-hidden className="opacity-50">×</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
       {note && <p className="mb-2 rounded-xl bg-wash p-3 text-sm text-mute">{note}</p>}
