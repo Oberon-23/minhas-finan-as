@@ -23,7 +23,7 @@ export default async function Orcamento({ searchParams }: { searchParams: Promis
   return (
     <div className="grid gap-3">
       <MonthNav month={month} base="/orcamento" />
-      <p className="px-1 text-sm text-violet-900/60">Defina um limite por categoria. O resumo avisa quando passar de 80%.</p>
+      <p className="px-1 text-sm text-mute">Defina um limite por categoria. O resumo avisa quando passar de 80%.</p>
       <BudgetEditor key={month} items={items} />
     </div>
   );

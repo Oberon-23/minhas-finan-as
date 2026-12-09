@@ -16,7 +16,7 @@ export default function BudgetEditor({ items }: { items: Item[] }) {
 
   return (
     <div className="grid gap-2">
-      {msg && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{msg}</p>}
+      {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
       {items.map((i) => {
         const pct = i.limit ? Math.min(100, (i.spent / i.limit) * 100) : 0;
         const over = !!i.limit && i.spent > i.limit;
@@ -24,13 +24,13 @@ export default function BudgetEditor({ items }: { items: Item[] }) {
           <div key={i.category} className="card">
             <div className="mb-1 flex justify-between text-sm">
               <span className="font-medium">{emojiFor(i.category)} {i.category}</span>
-              <span className={over ? "font-semibold text-red-600" : "text-violet-900/70"}>
+              <span className={over ? "font-semibold text-neg" : "text-mute"}>
                 {brl(i.spent)}{i.limit ? ` / ${brl(i.limit)}` : ""}
               </span>
             </div>
             {i.limit ? (
-              <div className="mb-2 h-2 rounded-full bg-violet-100">
-                <div className={`h-2 rounded-full ${over ? "bg-red-500" : pct > 80 ? "bg-amber-500" : "bg-emerald-500"}`} style={{ width: `${pct}%` }} />
+              <div className="mb-2 h-2 rounded-full bg-line">
+                <div className={`h-2 rounded-full ${over ? "bg-neg" : pct > 80 ? "bg-wash0" : "bg-pos"}`} style={{ width: `${pct}%` }} />
               </div>
             ) : null}
             <div className="flex gap-2">

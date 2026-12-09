@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import TransactionDialog from "./TransactionDialog";
+import { Dot } from "./Person";
 import { brl, dayLabel } from "@/lib/format";
 import { emojiFor } from "@/lib/categories";
 import type { Profile, Transaction } from "@/lib/types";
@@ -20,32 +21,42 @@ export default function TransactionList({
   const days = new Map<string, Transaction[]>();
   items.forEach((t) => days.set(t.date, [...(days.get(t.date) ?? []), t]));
 
-  if (items.length === 0) return <p className="card text-sm text-violet-900/60">Nada por aqui. Toque no + para lançar.</p>;
+  if (items.length === 0)
+    return <p className="rounded-2xl border border-dashed border-line p-8 text-center text-mute">Nenhum lançamento neste mês. Toque em Lançar para adicionar o primeiro.</p>;
 
   return (
     <>
-      <div className="grid gap-3">
-        {[...days.entries()].map(([d, list]) => (
-          <section key={d}>
-            <h3 className="mb-1 px-1 text-xs font-semibold uppercase tracking-wide text-violet-900/50">{dayLabel(d)}</h3>
-            <ul className="card divide-y divide-violet-50 p-0">
-              {list.map((t) => (
-                <li key={t.id}>
-                  <button className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-soft" onClick={() => setEditing(t)}>
-                    <span className="text-2xl">{emojiFor(t.category)}</span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate font-medium">{t.description || t.category}</span>
-                      <span className="block text-xs text-violet-900/50">{t.category}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}</span>
-                    </span>
-                    <b className={t.kind === "income" ? "text-emerald-700" : "text-rose-700"}>
-                      {t.kind === "income" ? "+" : "−"} {brl(t.amount)}
-                    </b>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+      <div className="grid gap-6">
+        {[...days.entries()].map(([d, list]) => {
+          const net = list.reduce((s, t) => s + (t.kind === "income" ? t.amount : -t.amount), 0);
+          return (
+            <section key={d}>
+              <div className="mb-1 flex items-baseline justify-between px-1">
+                <h3 className="font-display text-lg font-bold first-letter:uppercase">{dayLabel(d)}</h3>
+                <span className="text-sm text-mute">{net < 0 ? "−" : "+"} {brl(Math.abs(net))}</span>
+              </div>
+              <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
+                {list.map((t) => (
+                  <li key={t.id}>
+                    <button className="flex w-full items-center gap-3 px-4 py-3 text-left transition hover:bg-wash" onClick={() => setEditing(t)}>
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-wash text-xl">{emojiFor(t.category)}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate font-semibold">{t.description || t.category}</span>
+                        <span className="flex items-center gap-1.5 text-xs text-mute">
+                          {name(t.paid_by) && <Dot name={name(t.paid_by)} />}
+                          {t.category}{name(t.paid_by) ? ` · ${name(t.paid_by)}` : ""}
+                        </span>
+                      </span>
+                      <b className={`shrink-0 font-display text-lg ${t.kind === "income" ? "text-pos" : ""}`}>
+                        {t.kind === "income" ? "+" : "−"} {brl(t.amount)}
+                      </b>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
       </div>
       <TransactionDialog open={!!editing} onClose={() => setEditing(null)} members={members} meId={meId} initial={editing} />
     </>

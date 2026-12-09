@@ -1,13 +1,23 @@
 import Link from "next/link";
 import { monthLabel, shiftMonth } from "@/lib/format";
 
+const Arrow = ({ flip }: { flip?: boolean }) => (
+  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={flip ? { transform: "scaleX(-1)" } : undefined} aria-hidden><path d="m9 6 6 6-6 6" /></svg>
+);
+
 export default function MonthNav({ month, base }: { month: string; base: string }) {
   const q = (m: string) => `${base}?m=${m}`;
+  const [name, year] = monthLabel(month).split(" de ");
+  const btn = "grid h-10 w-10 place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-wash";
   return (
-    <div className="flex items-center justify-between">
-      <Link href={q(shiftMonth(month, -1))} className="btn-ghost text-xl" aria-label="Mês anterior">‹</Link>
-      <h1 className="text-lg font-bold text-violet-900">{monthLabel(month)}</h1>
-      <Link href={q(shiftMonth(month, 1))} className="btn-ghost text-xl" aria-label="Próximo mês">›</Link>
+    <div className="flex items-end justify-between gap-3 pb-1">
+      <h1 className="font-display text-4xl font-extrabold leading-none md:text-5xl">
+        {name} <span className="font-medium text-mute">{year}</span>
+      </h1>
+      <div className="flex gap-2">
+        <Link href={q(shiftMonth(month, -1))} className={btn} aria-label="Mês anterior"><Arrow flip /></Link>
+        <Link href={q(shiftMonth(month, 1))} className={btn} aria-label="Próximo mês"><Arrow /></Link>
+      </div>
     </div>
   );
 }

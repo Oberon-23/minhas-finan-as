@@ -21,7 +21,7 @@ export default async function Transacoes({ searchParams }: { searchParams: Promi
   const chip = (k: string, label: string) => (
     <Link
       href={`/transacoes?m=${month}${k ? `&k=${k}` : ""}`}
-      className={`rounded-full px-4 py-1.5 text-sm font-semibold ${kind === k ? "bg-brand text-white" : "bg-white text-violet-900/60 ring-1 ring-violet-100"}`}
+      className="chip" data-on={kind === k}
     >
       {label}
     </Link>
@@ -30,7 +30,7 @@ export default async function Transacoes({ searchParams }: { searchParams: Promi
   return (
     <div className="grid gap-3">
       <MonthNav month={month} base="/transacoes" />
-      <div className="flex gap-2">{chip("", "Todos")}{chip("expense", "Despesas")}{chip("income", "Receitas")}</div>
+      <div className="flex flex-wrap gap-2">{chip("", "Todos")}{chip("expense", "Despesas")}{chip("income", "Receitas")}</div>
       <TransactionList items={items} members={members} meId={me.id} />
     </div>
   );

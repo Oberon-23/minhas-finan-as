@@ -48,19 +48,20 @@ export default function BillsClient({
     <div className="grid gap-3">
       {empty && (
         <div className="card text-center">
-          <p className="mb-3 text-sm text-violet-900/70">Cadastre as contas fixas da casa (aluguel, condomínio, IPTU, água, luz, gás, internet) para acompanhar vencimentos.</p>
+          <p className="mb-3 text-sm text-mute">Cadastre as contas fixas da casa (aluguel, condomínio, IPTU, água, luz, gás, internet) para acompanhar vencimentos.</p>
           <button className="btn" disabled={pending} onClick={() => run(seedDefaultBills)}>Adicionar contas padrão</button>
         </div>
       )}
 
       {!empty && (
-        <div className="card flex justify-between text-sm">
-          <span>Previsto no mês: <b>{brl(total)}</b></span>
-          <span>Já pago: <b className="text-emerald-700">{brl(paidTotal)}</b></span>
+        <div className="rounded-3xl bg-[#14161c] p-6 text-white">
+          <p className="text-sm text-white/60">Já pago de {brl(total)} previstos</p>
+          <p className="display mt-1 text-5xl font-extrabold leading-none text-lime">{brl(paidTotal)}</p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/15"><div className="h-full rounded-full bg-lime transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
         </div>
       )}
 
-      {msg && <p className="rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{msg}</p>}
+      {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
 
       <ul className="grid gap-2">
         {rows.map(({ bill, paid, applies }) => {
@@ -71,15 +72,15 @@ export default function BillsClient({
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="font-semibold">{bill.name}</p>
-                  <p className="text-xs text-violet-900/60">
+                  <p className="text-xs text-mute">
                     {bill.cadence === "annual" ? `Anual (${MONTHS[(bill.annual_month ?? 1) - 1]})` : "Mensal"} · vence dia {bill.due_day}
                     {!applies && " · não vence neste mês"}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold">{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-violet-900/40">sem valor</span>}</p>
+                  <p className="font-bold">{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
                   {applies && (
-                    <span className={`text-xs font-semibold ${paid ? "text-emerald-700" : overdue ? "text-red-600" : "text-amber-700"}`}>
+                    <span className={`text-xs font-semibold ${paid ? "text-pos" : overdue ? "text-neg" : "text-warn"}`}>
                       {paid ? "✓ Paga" : overdue ? "Atrasada" : "A pagar"}
                     </span>
                   )}
@@ -87,7 +88,7 @@ export default function BillsClient({
               </div>
 
               {paying === bill.id ? (
-                <div className="mt-3 grid gap-2 rounded-xl bg-soft p-3">
+                <div className="mt-3 grid gap-2 rounded-xl bg-wash p-3">
                   <input className="input" inputMode="decimal" placeholder="Valor pago" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} autoFocus />
                   <select className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
                     {members.map((m) => <option key={m.id} value={m.id}>Pago por {m.name}</option>)}
@@ -130,7 +131,7 @@ export default function BillsClient({
       <button className="btn" onClick={() => setEditing({ cadence: "monthly", due_day: 10, category: "Contas da casa", amount: 0 })}>+ Nova conta</button>
 
       {editing && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={() => setEditing(null)}>
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setEditing(null)}>
           <form
             onClick={(e) => e.stopPropagation()}
             onSubmit={(e) => {
@@ -151,9 +152,9 @@ export default function BillsClient({
                 () => setEditing(null),
               );
             }}
-            className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl"
+            className="sheet"
           >
-            <h2 className="mb-3 text-lg font-bold text-violet-900">{editing.id ? "Editar conta" : "Nova conta"}</h2>
+            <h2 className="mb-3 text-lg font-bold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
             <div className="grid gap-3">
               <div><label className="label">Nome</label><input className="input" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></div>
               <div className="grid grid-cols-2 gap-3">
@@ -182,10 +183,10 @@ export default function BillsClient({
                 </select>
               </div>
             </div>
-            {msg && <p className="mt-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{msg}</p>}
+            {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
             <div className="mt-4 flex gap-2">
               {editing.id && (
-                <button type="button" className="btn-ghost text-red-600" disabled={pending} onClick={() => confirm("Excluir esta conta?") && run(() => deleteBill(editing.id!), () => setEditing(null))}>
+                <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={() => confirm("Excluir esta conta?") && run(() => deleteBill(editing.id!), () => setEditing(null))}>
                   Excluir
                 </button>
               )}

@@ -41,4 +41,4 @@ export const monthShort = (key: string) => {
   return new Intl.DateTimeFormat("pt-BR", { month: "short" }).format(new Date(y, m - 1, 1)).replace(".", "");
 };
 
-export const PALETTE = ["#7c3aed", "#f59e0b", "#ec4899", "#10b981", "#3b82f6", "#ef4444", "#14b8a6", "#a855f7", "#f97316", "#64748b"];
+export const PALETTE = ["#2a46f5", "#ff4f72", "#0fa37f", "#f2a31b", "#8a5cf6", "#14a6d6", "#e0662b", "#7b8497", "#c7399a", "#5c8a1e"];

@@ -3,12 +3,13 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import ThemeToggle from "./ThemeToggle";
+import { IconBill, IconHome, IconList, IconTarget } from "./Icons";
 
 const ITEMS = [
-  { href: "/", label: "Resumo", icon: "📊" },
-  { href: "/transacoes", label: "Lançamentos", icon: "🧾" },
-  { href: "/contas", label: "Contas", icon: "🏠" },
-  { href: "/orcamento", label: "Orçamento", icon: "🎯" },
+  { href: "/", label: "Resumo", Icon: IconHome },
+  { href: "/transacoes", label: "Lançamentos", Icon: IconList },
+  { href: "/contas", label: "Contas", Icon: IconBill },
+  { href: "/orcamento", label: "Orçamento", Icon: IconTarget },
 ];
 
 function useItems() {
@@ -24,9 +25,9 @@ function useItems() {
 function Bottom() {
   return (
     <>
-      {useItems().map((i) => (
-        <Link key={i.href} href={i.to} className={`flex flex-1 flex-col items-center gap-0.5 py-2 text-xs ${i.active ? "font-bold text-brand" : "text-violet-900/50"}`}>
-          <span className="text-xl">{i.icon}</span>
+      {useItems().map(({ Icon, ...i }) => (
+        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
+          <span className={`grid h-8 w-14 place-items-center rounded-full transition ${i.active ? "bg-lime text-[#14161c]" : ""}`}><Icon /></span>
           {i.label}
         </Link>
       ))}
@@ -37,9 +38,9 @@ function Bottom() {
 function Side() {
   return (
     <>
-      {useItems().map((i) => (
-        <Link key={i.href} href={i.to} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-medium ${i.active ? "bg-soft text-brand" : "text-violet-900/60 hover:bg-soft"}`}>
-          <span className="text-lg">{i.icon}</span>
+      {useItems().map(({ Icon, ...i }) => (
+        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
+          <Icon />
           {i.label}
         </Link>
       ))}
@@ -47,16 +48,28 @@ function Side() {
   );
 }
 
+export function Logo() {
+  return (
+    <span className="flex items-center gap-2.5">
+      <span className="relative block h-7 w-11" aria-hidden>
+        <span className="absolute left-0 top-0 h-7 w-7 rounded-full bg-cobalt" />
+        <span className="absolute left-4 top-0 h-7 w-7 rounded-full bg-coral opacity-90" />
+      </span>
+      <span className="font-display text-xl font-extrabold leading-none tracking-tight">casa</span>
+    </span>
+  );
+}
+
 export default function Nav() {
   return (
     <>
-      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-violet-100 bg-white/95 backdrop-blur md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
+      <nav className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface/95 backdrop-blur md:hidden" style={{ paddingBottom: "env(safe-area-inset-bottom)" }}>
         <div className="mx-auto flex max-w-md">
           <Suspense fallback={null}><Bottom /></Suspense>
         </div>
       </nav>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-56 flex-col border-r border-violet-100 bg-white p-4 md:flex">
-        <div className="mb-6 flex items-center gap-2 px-2 text-lg font-bold text-violet-900"><span className="text-2xl">🏡</span> Casal Finanças</div>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface p-5 md:flex">
+        <div className="mb-8 px-1"><Logo /></div>
         <nav className="grid gap-1"><Suspense fallback={null}><Side /></Suspense></nav>
         <div className="mt-auto"><ThemeToggle /></div>
       </aside>

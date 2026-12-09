@@ -1,36 +1,56 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+@import "@fontsource-variable/instrument-sans/index.css";
 
 @theme {
-  --color-brand: #7c3aed;
-  --color-brand-dark: #6d28d9;
-  --color-soft: #f5f0ff;
+  --font-sans: "Instrument Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Instrument Sans Variable", ui-sans-serif, sans-serif;
+
+  --color-paper: #eceef3;
+  --color-surface: #ffffff;
+  --color-wash: #f4f5f9;
+  --color-line: #dde0e8;
+  --color-ink: #14161c;
+  --color-mute: #666c7c;
+  --color-cobalt: #2a46f5;
+  --color-coral: #ff4f72;
+  --color-lime: #d8f449;
+  --color-pos: #0b8a58;
+  --color-neg: #d1334a;
+  --color-warn: #a86a0c;
 }
 
-html, body { background: #faf7ff; color: #1f1b2e; }
-body { -webkit-tap-highlight-color: transparent; }
+/* Modo escuro: só trocamos os valores dos tokens */
+html.dark {
+  --color-paper: #0d0f14;
+  --color-surface: #161920;
+  --color-wash: #1c1f28;
+  --color-line: #292d38;
+  --color-ink: #f1f2f6;
+  --color-mute: #9aa0b0;
+  --color-cobalt: #8493ff;
+  --color-coral: #ff7a95;
+  --color-pos: #3fd29a;
+  --color-neg: #ff6f80;
+  --color-warn: #f0b24a;
+  color-scheme: dark;
+}
+
+html, body { background: var(--color-paper); color: var(--color-ink); }
+body { font-family: var(--font-sans); -webkit-tap-highlight-color: transparent; font-feature-settings: "tnum" 1; }
 input, select, button, textarea { font: inherit; }
+h1, h2, h3, .display { font-family: var(--font-display); letter-spacing: -0.02em; }
+:focus-visible { outline: 2px solid var(--color-cobalt); outline-offset: 2px; }
 
-.card { @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-violet-100; }
-.input { @apply w-full rounded-xl border border-violet-200 bg-white px-3 py-2.5 text-base outline-none focus:border-brand focus:ring-2 focus:ring-violet-200; }
-.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2.5 font-semibold text-white active:bg-brand-dark disabled:opacity-50; }
-.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium text-brand active:bg-soft; }
-.label { @apply mb-1 block text-sm font-medium text-violet-900/70; }
-
-/* ---------- Modo escuro ---------- */
-html.dark, html.dark body { background: #0f0e17; color: #ece9f7; color-scheme: dark; }
-.dark .bg-white, .dark .card, .dark .input, .dark .bg-white\/95 { background-color: #1a1826; }
-.dark .input { border-color: #3a3652; color: #ece9f7; }
-.dark .bg-soft, .dark .bg-violet-50, .dark .bg-violet-100 { background-color: #262336; }
-.dark .bg-amber-50 { background-color: #3a2f12; }
-.dark [class*="text-violet-900"] { color: #cfc9ea; }
-.dark .text-amber-900 { color: #fcd34d; }
-.dark .text-emerald-700 { color: #34d399; }
-.dark .text-rose-700 { color: #fb7185; }
-.dark .text-red-600 { color: #f87171; }
-.dark .text-amber-700 { color: #fbbf24; }
-.dark .ring-violet-100 { --tw-ring-color: #2d2a40; }
-.dark .border-violet-100, .dark .border-violet-200 { border-color: #2d2a40; }
-.dark .divide-violet-50 > :not(:last-child) { border-color: #2d2a40; }
-.dark .text-brand { color: #a78bfa; }
-.dark .btn-ghost { color: #a78bfa; }
-.dark option { background: #1a1826; }
+.card { @apply rounded-2xl border border-line bg-surface p-4; }
+.input { @apply w-full rounded-xl border border-line bg-wash px-3 py-2.5 text-base text-ink outline-none transition focus:border-ink focus:bg-surface; }
+.btn { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2.5 font-semibold text-surface transition active:scale-[.98] disabled:opacity-50; }
+.btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 font-medium text-cobalt transition active:bg-wash; }
+.label { @apply mb-1 block text-sm font-medium text-mute; }
+.sheet { @apply max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-surface p-5 pb-8 text-ink sm:rounded-3xl; }
+.chip { @apply inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-sm font-semibold text-mute transition; }
+.chip[data-on="true"] { @apply border-ink bg-ink text-surface; }
+.rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
+option { background: var(--color-surface); }

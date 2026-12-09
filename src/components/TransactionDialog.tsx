@@ -84,19 +84,19 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={onClose}>
       <form
         onSubmit={submit}
         onClick={(e) => e.stopPropagation()}
-        className="max-h-[92dvh] w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-5 pb-8 sm:rounded-3xl"
+        className="sheet"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-violet-900">{initial ? "Editar lançamento" : "Novo lançamento"}</h2>
+          <h2 className="text-lg font-bold text-ink">{initial ? "Editar lançamento" : "Novo lançamento"}</h2>
           <button type="button" className="btn-ghost" onClick={onClose}>Fechar</button>
         </div>
 
         {!initial && (
-          <div className="mb-4 rounded-2xl bg-soft p-3">
+          <div className="mb-4 rounded-2xl bg-wash p-3">
             <label className="label">⚡ Atalho: escreva e preenche sozinho</label>
             <div className="flex gap-2">
               <input
@@ -116,13 +116,13 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
           </div>
         )}
 
-        <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl bg-soft p-1">
+        <div className="mb-3 grid grid-cols-2 gap-2 rounded-xl bg-wash p-1">
           {(["expense", "income"] as const).map((k) => (
             <button
               key={k}
               type="button"
               onClick={() => { setKind(k); setCategory(categoriesFor(k).includes(category) ? category : k === "income" ? "Salário" : "Outros"); }}
-              className={`rounded-lg py-2 font-semibold ${kind === k ? "bg-white text-brand shadow-sm" : "text-violet-900/50"}`}
+              className={`rounded-lg py-2 font-semibold ${kind === k ? "bg-surface text-ink shadow-sm" : "text-mute"}`}
             >
               {k === "expense" ? "Despesa" : "Receita"}
             </button>
@@ -158,10 +158,10 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
           </div>
         </div>
 
-        {msg && <p className="mt-3 rounded-lg bg-amber-50 p-2 text-sm text-amber-900">{msg}</p>}
+        {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
 
         <div className="mt-4 flex gap-2">
-          {initial && <button type="button" className="btn-ghost text-red-600" onClick={remove} disabled={pending}>Excluir</button>}
+          {initial && <button type="button" className="btn-ghost text-neg" onClick={remove} disabled={pending}>Excluir</button>}
           <button className="btn flex-1" disabled={pending}>{pending ? "Salvando…" : "Salvar"}</button>
         </div>
       </form>
