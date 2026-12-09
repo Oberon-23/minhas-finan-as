@@ -6,6 +6,7 @@ import { Dot, personColor } from "./Person";
 import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
 import { useCategories } from "./Categories";
 import { TourLink } from "./Tour";
+import Scroller from "./Scroller";
 import type { Profile, Transaction } from "@/lib/types";
 
 type BillRow = { id: string; name: string; emoji?: string | null; due_day: number; amount: number; overdue: boolean };
@@ -143,14 +144,15 @@ export default function DashboardClient({
         )}
       </section>
 
-      <div className="grid gap-5 md:grid-cols-[1.15fr_1fr]">
-        <section className="card p-5 min-h-[33rem]">
+      <div className="grid gap-5 max-md:order-2 md:grid-cols-[1.15fr_1fr] md:items-start">
+        <section className="card p-5">
           <h2 className="mb-4 text-xl font-bold">Para onde foi</h2>
           {slices.length === 0 ? (
             <p className="text-mute">Nenhum gasto neste mês. Toque em Lançar para adicionar.</p>
           ) : (
+            <Scroller className="max-h-[17rem]">
             <ul className="grid gap-1">
-              {slices.slice(0, 7).map((s) => (
+              {slices.map((s) => (
                 <li key={s.label}>
                   <button
                     aria-pressed={cat === s.label}
@@ -167,13 +169,8 @@ export default function DashboardClient({
                   </button>
                 </li>
               ))}
-              {slices.length > 7 && (
-                <li className="flex items-baseline justify-between gap-3 px-2.5 py-2 text-mute">
-                  <span>+ {slices.length - 7} outras categorias</span>
-                  <span><b className="text-ink">{brl(slices.slice(7).reduce((a, x) => a + x.value, 0))}</b></span>
-                </li>
-              )}
             </ul>
+            </Scroller>
           )}
         </section>
 
@@ -206,7 +203,8 @@ export default function DashboardClient({
                   centerLabel={hot !== null ? pieData[hot].label.slice(0, 18) : cat ?? "Total de gastos"}
                   centerValue={brl(hot !== null ? pieData[hot].value : scopeTotal)}
                 />
-                <ul className="mt-3 divide-y divide-line">
+                <Scroller className="mt-3 max-h-[15rem]">
+                <ul className="divide-y divide-line">
                   {top.map((t, i) => (
                     <li key={t.id} onMouseEnter={() => setHot(i)} onMouseLeave={() => setHot(null)} className={`flex items-center justify-between gap-3 rounded-lg py-2.5 transition ${hot === i ? "bg-wash" : ""}`}>
                       <span className="flex min-w-0 items-center gap-3">
@@ -232,6 +230,7 @@ export default function DashboardClient({
                     </li>
                   )}
                 </ul>
+                </Scroller>
               </>
             )}
           </section>
@@ -239,7 +238,7 @@ export default function DashboardClient({
       </div>
 
       {(pending.length > 0 || alerts.length > 0) && (
-        <div className="grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 max-md:order-1 md:grid-cols-2">
           {pending.length > 0 && <PendingBills rows={pending} month={month} />}
 
           {alerts.length > 0 && (
@@ -260,7 +259,7 @@ export default function DashboardClient({
           )}
         </div>
       )}
-      <div className="col-span-full pt-2 text-center md:hidden"><TourLink /></div>
+      <div className="col-span-full pt-2 text-center max-md:order-last md:hidden"><TourLink /></div>
     </div>
   );
 }
