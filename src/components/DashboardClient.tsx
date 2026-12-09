@@ -169,6 +169,7 @@ export default function DashboardClient({
               </span>
             </div>
             <Bars data={series} current={month} />
+            <p className="mt-1 text-center text-xs text-mute">Toque em um mês para abrir.</p>
           </section>
 
           <section className="card p-5">
