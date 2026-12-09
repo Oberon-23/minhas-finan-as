@@ -75,11 +75,11 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
                 </div>
               </div>
             ) : (
-              <div className="mt-2 flex gap-1">
+              <div className="-ml-3 mt-2 flex flex-wrap gap-1">
                 <button className="btn-ghost px-2 text-sm" onClick={() => open(i)}>{i.limit ? "Editar" : "Definir limite"}</button>
                 {isCustom(i.category) && <button className="btn-ghost px-2 text-sm" onClick={() => setSheet({ name: i.category, emoji: emojiFor(i.category) })}>Trocar emoji</button>}
                 <button
-                  className="btn-ghost px-2 text-sm text-neg"
+                  className="btn-ghost px-2 text-sm !text-neg"
                   disabled={pending}
                   onClick={async () => {
                     const ok = await confirm(
@@ -103,6 +103,7 @@ export default function BudgetEditor({ items, hidden = [] }: { items: Item[]; hi
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2">
       <button
+        data-tour="nova-categoria"
         className="btn w-full justify-center gap-3 py-3.5 text-base"
         onClick={() => setSheet("new")}
       >

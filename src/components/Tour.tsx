@@ -1,38 +1,72 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 
 const KEY = "cc-tour-v1";
 export const START_TOUR = "cc-start-tour";
 
-type Step = { emoji: string; title: string; body: string; target?: string; href: string };
+type Step = { emoji: string; title: string; body: string; tip?: string; target?: string; href: string };
 
 const STEPS: Step[] = [
-  { emoji: "👋", title: "Bem-vindos ao Contas Casal", body: "Aqui vocês dois acompanham o dinheiro da casa num só lugar. Um passeio rápido de 1 minuto mostra onde fica cada coisa.", href: "/" },
-  { emoji: "📊", title: "Resumo", body: "É a tela inicial: saldo do mês, quanto entrou e saiu, quem pagou o quê e para onde o dinheiro foi. Toque nos meses do gráfico e nos gastos para ver os detalhes.", target: "resumo", href: "/" },
-  { emoji: "🧾", title: "Lançamentos", body: "Todo o histórico de entradas e saídas, dia a dia. Toque em Lançar para adicionar: preencha os campos ou digite algo como “mercado 85,90 ontem” e o app preenche sozinho. Dá para escolher um emoji para cada lançamento.", target: "lancamentos", href: "/transacoes" },
-  { emoji: "📅", title: "Contas", body: "As contas fixas da casa com o dia de vencimento. Marque como paga quando pagar, ative lembretes e leve os vencimentos para a agenda. Contas atrasadas aparecem em vermelho no topo.", target: "contas", href: "/contas" },
-  { emoji: "🎯", title: "Guardar", body: "Crie objetivos, como a reserva de emergência ou uma viagem, e acompanhe quanto já foi guardado. O simulador mostra em quanto tempo vocês chegam lá.", target: "guardar", href: "/guardar" },
-  { emoji: "🧮", title: "Orçamento", body: "Defina um limite mensal para cada categoria; o Resumo avisa quando passar de 80%. Também dá para criar categorias próprias, como Pets, com o emoji que quiserem.", target: "orcamento", href: "/orcamento" },
+  { emoji: "👋", title: "Bem-vindos ao Contas Casal", body: "Aqui vocês acompanham o dinheiro da casa juntos. Este passeio leva cerca de 1 minuto e mostra onde fica cada coisa.", href: "/" },
+  { emoji: "📊", title: "Seu mês num relance", body: "Veja o saldo, quanto entrou e quanto saiu. A barra mostra quanto cada um pagou.", target: "hero", href: "/" },
+  { emoji: "📈", title: "Compare os meses", body: "O gráfico mostra gastos e renda dos últimos 6 meses.", tip: "Toque em um mês para abrir os números dele.", target: "grafico", href: "/" },
+  { emoji: "🥧", title: "Para onde o dinheiro foi", body: "Os maiores gastos do mês aparecem em formato de pizza, com a porcentagem de cada um.", tip: "Toque numa fatia para destacá-la.", target: "pizza", href: "/" },
+  { emoji: "🧾", title: "Lançamentos", body: "Todo o histórico, dia a dia. Filtre por despesas ou receitas e toque num lançamento para editar ou excluir.", target: "filtros", href: "/transacoes" },
+  { emoji: "➕", title: "Lançar", body: "Registre uma despesa ou receita em segundos. Dá para digitar algo como “mercado 85,90 ontem” e o app preenche os campos.", tip: "Escolha um emoji para cada lançamento.", target: "lancar", href: "/transacoes" },
+  { emoji: "📅", title: "Contas do mês", body: "Veja o que já foi pago, o que falta e o que venceu. Contas atrasadas ficam em vermelho, no topo.", target: "contas-hero", href: "/contas" },
+  { emoji: "🔔", title: "Nova conta", body: "Cadastre aluguel, luz, internet e outras contas fixas com o dia do vencimento. No Resumo, ative lembretes e leve os vencimentos para a agenda.", target: "nova-conta", href: "/contas" },
+  { emoji: "🎚️", title: "Quanto guardar", body: "Mexa no controle e veja quanto dá para guardar por mês com a sobra de vocês.", target: "simulador", href: "/guardar" },
+  { emoji: "🎯", title: "Objetivos", body: "Crie metas, como reserva de emergência ou viagem, e registre cada depósito para ver o progresso.", target: "novo-objetivo", href: "/guardar" },
+  { emoji: "🧮", title: "Categorias e limites", body: "Defina um limite por categoria, e o Resumo avisa quando passar de 80%.", tip: "Crie categorias próprias, como Pets, com o emoji que quiserem.", target: "nova-categoria", href: "/orcamento" },
   { emoji: "🎉", title: "Tudo pronto!", body: "É só começar a lançar. Para rever este passeio, use “Ver o tour” no menu lateral ou no fim do Resumo.", href: "/" },
 ];
 
 type Rect = { top: number; left: number; width: number; height: number };
+type Pos = { top: number; left: number };
 
-function findTarget(name?: string): Rect | null {
+function visibleTarget(name?: string): HTMLElement | null {
   if (!name) return null;
   for (const el of document.querySelectorAll<HTMLElement>(`[data-tour="${name}"]`)) {
     const r = el.getBoundingClientRect();
-    if (r.width > 0 && r.height > 0) return { top: r.top, left: r.left, width: r.width, height: r.height };
+    if (r.width > 0 && r.height > 0) return el;
   }
   return null;
+}
+const rectOf = (el: HTMLElement): Rect => { const r = el.getBoundingClientRect(); return { top: r.top, left: r.left, width: r.width, height: r.height }; };
+
+const isFixed = (el: HTMLElement | null) => { for (let n = el; n; n = n.parentElement) if (getComputedStyle(n).position === "fixed") return true; return false; };
+
+const GAP = 14;
+const MARGIN = 12;
+
+/** Escolhe onde pôr o cartão: abaixo, acima, à direita ou, na falta de espaço, no centro. */
+function place(rect: Rect | null, w: number, h: number): Pos {
+  const vw = window.innerWidth, vh = window.innerHeight;
+  const center = { top: Math.max(MARGIN, (vh - h) / 2), left: Math.max(MARGIN, (vw - w) / 2) };
+  if (!rect) return center;
+  const clampX = (x: number) => Math.min(Math.max(MARGIN, x), vw - w - MARGIN);
+  const below = rect.top + rect.height + GAP;
+  const above = rect.top - h - GAP;
+  const cx = clampX(rect.left + rect.width / 2 - w / 2);
+  if (below + h <= vh - MARGIN) return { top: below, left: cx };
+  if (above >= MARGIN) return { top: above, left: cx };
+  const right = rect.left + rect.width + GAP;
+  if (right + w <= vw - MARGIN) return { top: Math.min(Math.max(MARGIN, rect.top + rect.height / 2 - h / 2), vh - h - MARGIN), left: right };
+  return center;
 }
 
 export default function Tour() {
   const router = useRouter();
+  const path = usePathname();
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [rect, setRect] = useState<Rect | null>(null);
+  const [pos, setPos] = useState<Pos | null>(null);
+  const [view, setView] = useState<Rect | null>(null);
+  const scrolledFor = useRef(-1);
+  const card = useRef<HTMLDivElement>(null);
+  const targetEl = useRef<HTMLElement | null>(null);
   const step = STEPS[i];
 
   const finish = useCallback(() => {
@@ -41,6 +75,7 @@ export default function Tour() {
     router.push("/", { scroll: false });
   }, [router]);
 
+  // abre sozinho no primeiro acesso, ou quando pedirem para rever
   useEffect(() => {
     let seen = false;
     try { seen = !!localStorage.getItem(KEY); } catch { /* sem storage */ }
@@ -50,16 +85,53 @@ export default function Tour() {
     return () => { clearTimeout(t); window.removeEventListener(START_TOUR, start); };
   }, []);
 
-  useEffect(() => { if (open) router.push(step.href, { scroll: false }); }, [open, i]); // eslint-disable-line react-hooks/exhaustive-deps
+  // vai para a tela do passo
+  useEffect(() => { if (open && path !== step.href) router.push(step.href, { scroll: false }); }, [open, i]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // procura o alvo (a tela pode demorar a abrir), rola até ele e acompanha rolagem/redimensionamento
+  useEffect(() => {
+    if (!open) return;
+    targetEl.current = null;
+    setRect(null);
+    setView(null);
+    if (!step.target) return;
+    let tries = 0;
+    const find = setInterval(() => {
+      const el = visibleTarget(step.target);
+      if (el && !el.closest("[data-tour-skip]")) {
+        clearInterval(find);
+        targetEl.current = el;
+        el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
+        requestAnimationFrame(() => setRect(rectOf(el)));
+      } else if (++tries > 25) clearInterval(find);
+    }, 120);
+    const update = () => { const el = targetEl.current; if (el && el.isConnected) setRect(rectOf(el)); };
+    window.addEventListener("resize", update);
+    window.addEventListener("scroll", update, true);
+    return () => { clearInterval(find); window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); };
+  }, [open, i, step.target]);
 
   useLayoutEffect(() => {
-    if (!open) return;
-    const update = () => setRect(findTarget(step.target));
-    update();
-    const t = setTimeout(update, 250);
-    window.addEventListener("resize", update);
-    return () => { clearTimeout(t); window.removeEventListener("resize", update); };
-  }, [open, i, step.target]);
+    if (!open || !card.current) return;
+    const { offsetWidth: w, offsetHeight: h } = card.current;
+    const vh = window.innerHeight;
+    let shown = rect;
+    if (rect) {
+      const avail = vh - h - GAP - 2 * MARGIN; // altura máxima do destaque para o cartão caber embaixo
+      const shownH = Math.min(rect.height, Math.max(avail, 60));
+      // sobe o alvo para o topo da tela, abrindo espaço para o cartão embaixo (uma vez por passo)
+      if (rect.top + shownH + GAP + h > vh - MARGIN && rect.top > MARGIN + 2 && scrolledFor.current !== i && !isFixed(targetEl.current)) {
+        scrolledFor.current = i;
+        window.scrollBy({ top: rect.top - MARGIN, behavior: "instant" as ScrollBehavior });
+        const el = targetEl.current;
+        requestAnimationFrame(() => { if (el && el.isConnected) setRect(rectOf(el)); });
+        return;
+      }
+      shown = { ...rect, height: shownH };
+    }
+    setView(shown);
+    setPos(place(shown, w, h));
+  }, [open, i, rect]);
 
   useEffect(() => {
     if (!open) return;
@@ -74,38 +146,46 @@ export default function Tour() {
 
   if (!open) return null;
   const last = i === STEPS.length - 1;
-  const cardAtTop = !!rect && rect.top > window.innerHeight / 2;
 
   return (
     <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Tour do app">
-      {rect ? (
+      {view ? (
         <div
           aria-hidden
-          className="pointer-events-none absolute rounded-2xl ring-2 ring-blush transition-all duration-300"
-          style={{ top: rect.top - 4, left: rect.left - 4, width: rect.width + 8, height: rect.height + 8, boxShadow: "0 0 0 9999px rgba(20,16,10,.62)" }}
+          className="tour-ring pointer-events-none absolute rounded-2xl ring-2 ring-blush transition-all duration-500 ease-out"
+          style={{ top: view.top - 6, left: view.left - 6, width: view.width + 12, height: view.height + 12, boxShadow: "0 0 0 9999px rgba(20,16,10,.62)" }}
         />
       ) : (
-        <div aria-hidden className="absolute inset-0 bg-[rgba(20,16,10,.62)]" />
+        <div aria-hidden className="absolute inset-0 bg-[rgba(20,16,10,.62)] transition-opacity" />
       )}
-      <div className={`pointer-events-none absolute inset-0 flex justify-center p-4 ${cardAtTop ? "items-start pt-[12vh]" : "items-center"}`}>
-        <div className="pointer-events-auto w-full max-w-sm rounded-3xl bg-surface p-6 text-ink shadow-2xl">
-          <div className="mb-3 flex items-center gap-3">
-            <span aria-hidden className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush text-2xl">{step.emoji}</span>
-            <h2 className="display text-xl font-bold leading-tight">{step.title}</h2>
-          </div>
-          <p className="text-[15px] leading-relaxed text-mute">{step.body}</p>
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <div className="flex gap-1.5" aria-label={`Passo ${i + 1} de ${STEPS.length}`}>
-              {STEPS.map((_, n) => <span key={n} className={`h-1.5 rounded-full transition-all ${n === i ? "w-5 bg-ink" : "w-1.5 bg-line"}`} />)}
-            </div>
-            {!last && <button className="text-sm font-semibold text-mute" onClick={finish}>Pular</button>}
-          </div>
-          <div className="mt-4 flex gap-2">
-            {i > 0 && <button className="btn-ghost" onClick={() => setI(i - 1)}>Voltar</button>}
-            <button className="btn flex-1 justify-center" onClick={() => (last ? finish() : setI(i + 1))} autoFocus>
-              {i === 0 ? "Começar o tour" : last ? "Começar a usar" : "Próximo"}
-            </button>
-          </div>
+
+      <div
+        ref={card}
+        key={i}
+        className="tour-card absolute w-[min(calc(100vw-1.5rem),22rem)] rounded-3xl bg-surface p-5 text-ink shadow-2xl"
+        style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
+      >
+        <div className="mb-1 flex items-center justify-between text-xs font-semibold text-mute">
+          <span>Passo {i + 1} de {STEPS.length}</span>
+          {!last && <button className="rounded-md px-1 py-0.5 hover:text-ink" onClick={finish}>Pular</button>}
+        </div>
+        <div className="mb-2 flex items-center gap-3">
+          <span aria-hidden className="tour-emoji grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush text-2xl">{step.emoji}</span>
+          <h2 className="display text-xl font-bold leading-tight [text-wrap:balance]">{step.title}</h2>
+        </div>
+        <p className="text-[15px] leading-relaxed text-mute [text-wrap:pretty]">{step.body}</p>
+        {step.tip && (
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-sun-soft px-3 py-2 text-sm font-medium text-sun-ink [text-wrap:pretty]">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="mt-0.5 shrink-0"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+            {step.tip}
+          </p>
+        )}
+        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="mt-4 flex gap-2">
+          {i > 0 && <button className="btn-ghost" onClick={() => setI(i - 1)}>Voltar</button>}
+          <button className="btn flex-1" onClick={() => (last ? finish() : setI(i + 1))} autoFocus>
+            {i === 0 ? "Começar o tour" : last ? "Começar a usar" : "Próximo"}
+          </button>
         </div>
       </div>
     </div>

@@ -43,7 +43,10 @@ export function Bars({ data, current }: { data: MonthPoint[]; current: string })
     </svg>
     {sel && (
       <p className="mt-1 text-center text-sm text-mute">
-        {monthLabel(sel.key)}: gastos <b className="text-ink">{brl(sel.expense)}</b> · renda <b className="text-pos">{brl(sel.income)}</b>
+        <span className="block font-semibold text-ink">{monthLabel(sel.key)}</span>
+        <span className="inline-block whitespace-nowrap">Gastos <b className="text-ink">{brl(sel.expense)}</b></span>
+        <span aria-hidden className="mx-1.5">·</span>
+        <span className="inline-block whitespace-nowrap">Renda <b className="text-pos">{brl(sel.income)}</b></span>
       </p>
     )}
     </>

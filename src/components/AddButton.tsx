@@ -13,6 +13,7 @@ export default function AddButton({ members, meId }: { members: Pick<Profile, "i
     <>
       <button
         aria-label="Novo lançamento"
+        data-tour="lancar"
         onClick={() => setOpen(true)}
         className="fixed bottom-24 right-4 z-40 flex h-14 items-center gap-2 rounded-full bg-ink pl-4 pr-5 font-semibold text-surface shadow-[0_8px_24px_-6px_rgba(20,22,28,.5)] transition active:scale-95 md:bottom-8 md:right-8"
         style={{ marginBottom: "env(safe-area-inset-bottom)" }}

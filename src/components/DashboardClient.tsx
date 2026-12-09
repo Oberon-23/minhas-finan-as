@@ -100,7 +100,7 @@ export default function DashboardClient({
         {members.map((m) => chip(m.id, m.name))}
       </div>
 
-      <section className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
+      <section data-tour="hero" className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
         <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
@@ -178,7 +178,7 @@ export default function DashboardClient({
         </section>
 
         <div className="grid grid-cols-[minmax(0,1fr)] content-start gap-5">
-          <section className="card p-5">
+          <section data-tour="grafico" className="card p-5">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">Últimos 6 meses</h2>
               <span className="flex items-center gap-3 text-xs text-mute">
@@ -190,7 +190,7 @@ export default function DashboardClient({
             <p className="mt-1 text-center text-xs text-mute">Toque em um mês para abrir.</p>
           </section>
 
-          <section className="card p-5">
+          <section data-tour="pizza" className="card p-5">
             <div className="mb-2 flex items-baseline justify-between">
               <h2 className="text-xl font-bold">{cat ? `${emojiFor(cat)} ${cat}` : "Maiores gastos"}</h2>
               {cat && <button className="text-sm font-semibold text-cobalt" onClick={() => setCat(null)}>Ver todos</button>}

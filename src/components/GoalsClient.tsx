@@ -20,7 +20,7 @@ function forecast(g: GoalView) {
   const d = new Date();
   d.setMonth(d.getMonth() + n);
   const when = new Intl.DateTimeFormat("pt-BR", { month: "short", year: "numeric" }).format(d).replace(".", "");
-  return `Faltam ${brl(left)} · no ritmo de ${brl(g.monthly_plan)}/mês, ${when}`;
+  return `Faltam ${brl(left)} · guardando ${brl(g.monthly_plan)}/mês, chega lá em ${when}`;
 }
 
 function monthsLabel(n: number) {
@@ -42,7 +42,7 @@ function Simulator({ goals, leftover }: { goals: GoalView[]; leftover: number })
       <h2 className="text-xl font-bold">Quanto guardar por mês?</h2>
       <p className="mt-1 text-sm text-mute">Mexa no controle e veja o que muda. É uma simulação com os números de vocês, não uma recomendação financeira.</p>
       <p className="mt-4 text-sm text-mute">Sobra média dos últimos meses: <b className="text-ink">{brl(leftover)}</b></p>
-      <div className="mt-2 flex items-center gap-4">
+      <div data-tour="simulador" className="mt-2 flex items-center gap-4 rounded-xl">
         <input type="range" min={0} max={100} step={5} value={pct} onChange={(e) => setPct(Number(e.target.value))} aria-label="Quanto da sobra guardar" className="h-2 min-w-0 flex-1 cursor-pointer accent-[var(--color-cobalt)]" />
         <span className="display w-14 shrink-0 text-right text-xl font-bold">{pct}%</span>
       </div>
@@ -155,7 +155,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
           );
         })}
         <li>
-          <button onClick={() => { setMsg(null); setEdit({ emoji: "🎯", target: 0, monthly_plan: 0 }); }} className="flex h-full min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line p-5 font-semibold text-mute transition hover:bg-wash hover:text-ink">
+          <button data-tour="novo-objetivo" onClick={() => { setMsg(null); setEdit({ emoji: "🎯", target: 0, monthly_plan: 0 }); }} className="flex h-full min-h-40 w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line p-5 font-semibold text-mute transition hover:bg-wash hover:text-ink">
             <span className="grid h-10 w-10 place-items-center rounded-full bg-wash"><IconPlus /></span>
             Novo objetivo
           </button>
@@ -218,7 +218,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
             </div>
             {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-neg">{msg}</p>}
             <div className="mt-4 flex gap-2">
-              {edit.id && <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir este objetivo?", body: "Os depósitos já feitos nele também serão apagados.", emoji: "🎯" })) && run(() => deleteGoal(edit.id!), () => setEdit(null))}>Excluir</button>}
+              {edit.id && <button type="button" className="btn-ghost !text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir este objetivo?", body: "Os depósitos já feitos nele também serão apagados.", emoji: "🎯" })) && run(() => deleteGoal(edit.id!), () => setEdit(null))}>Excluir</button>}
               <button type="button" className="btn-ghost" onClick={() => setEdit(null)}>Cancelar</button>
               <button className="btn flex-1" disabled={pending}>Salvar</button>
             </div>

@@ -95,7 +95,7 @@ export default function BillsClient({
               </div>
             </div>
           ) : (
-            <div className="mt-2 flex gap-1">
+            <div className="-ml-3 mt-2 flex gap-1">
               {applies && !paid && (
                 <button className="btn-ghost text-sm" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
                   Marcar como paga
@@ -164,7 +164,7 @@ export default function BillsClient({
       )}
 
       {!empty && (
-        <div className="rounded-3xl bg-hero p-6 text-on-hero">
+        <div data-tour="contas-hero" className="rounded-3xl bg-hero p-6 text-on-hero">
           <p className="text-sm text-on-hero-mute">Já pago de {brl(total)} previstos</p>
           <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-extrabold leading-none text-hero-accent">{brl(paidTotal)}</p>
           <div className="mt-4 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
@@ -190,7 +190,7 @@ export default function BillsClient({
         </>
       )}
 
-      <button className="btn" onClick={() => setEditing({ cadence: "monthly", due_day: 10, category: "Contas da casa", amount: 0 })}>+ Nova conta</button>
+      <button data-tour="nova-conta" className="btn" onClick={() => setEditing({ cadence: "monthly", due_day: 10, category: "Contas da casa", amount: 0 })}>+ Nova conta</button>
 
       {editing && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setEditing(null)}>
@@ -249,7 +249,7 @@ export default function BillsClient({
             {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
             <div className="mt-4 flex gap-2">
               {editing.id && (
-                <button type="button" className="btn-ghost text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir esta conta?", body: "Ela deixa de aparecer nos próximos meses.", emoji: "🧾" })) && run(() => deleteBill(editing.id!), () => setEditing(null))}>
+                <button type="button" className="btn-ghost !text-neg" disabled={pending} onClick={async () => (await confirm({ title: "Excluir esta conta?", body: "Ela deixa de aparecer nos próximos meses.", emoji: "🧾" })) && run(() => deleteBill(editing.id!), () => setEditing(null))}>
                   Excluir
                 </button>
               )}

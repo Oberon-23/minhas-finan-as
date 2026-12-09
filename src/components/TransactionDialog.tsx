@@ -185,7 +185,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
         {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
 
         <div className="mt-4 flex gap-2">
-          {initial && <button type="button" className="btn-ghost text-neg" onClick={remove} disabled={pending}>Excluir</button>}
+          {initial && <button type="button" className="btn-ghost !text-neg" onClick={remove} disabled={pending}>Excluir</button>}
           <button className="btn flex-1" disabled={pending}>{pending ? "Salvando…" : "Salvar"}</button>
         </div>
       </form>
