@@ -5,6 +5,7 @@ import PendingBills from "./PendingBills";
 import { Dot, personColor } from "./Person";
 import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
 import { useCategories } from "./Categories";
+import { TourLink } from "./Tour";
 import type { Profile, Transaction } from "@/lib/types";
 
 type BillRow = { id: string; name: string; emoji?: string | null; due_day: number; amount: number; overdue: boolean };
@@ -259,6 +260,7 @@ export default function DashboardClient({
           )}
         </div>
       )}
+      <div className="col-span-full pt-2 text-center md:hidden"><TourLink /></div>
     </div>
   );
 }

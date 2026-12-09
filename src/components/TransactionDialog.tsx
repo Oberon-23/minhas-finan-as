@@ -7,6 +7,7 @@ import { saveTransaction, deleteTransaction } from "@/app/actions";
 import type { Kind } from "@/lib/categories";
 import { useCategories } from "./Categories";
 import CategorySheet from "./CategorySheet";
+import { EmojiField } from "./EmojiPicker";
 import { parseAmount, parseEntry } from "@/lib/parse";
 import { todayISO } from "@/lib/format";
 import type { Profile, Transaction } from "@/lib/types";
@@ -32,6 +33,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
   const confirm = useConfirm();
   const { expense, income, emojiFor } = useCategories();
   const [newCat, setNewCat] = useState(false);
+  const [emoji, setEmoji] = useState("");
 
   useEffect(() => {
     if (!open) return;
@@ -42,6 +44,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
       setAmount(moneyFromNumber(initial.amount));
       setCategory(initial.category);
       setDescription(initial.description);
+      setEmoji(initial.emoji ?? "");
       setDate(initial.date);
       setPaidBy(initial.paid_by ?? meId);
     } else {
@@ -49,6 +52,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
       setAmount("");
       setCategory("Outros");
       setDescription("");
+      setEmoji("");
       setDate(todayISO());
       setPaidBy(meId);
     }
@@ -77,7 +81,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
     const value = parseAmount(amount);
     if (!value) return setMsg("Informe um valor maior que zero.");
     start(async () => {
-      const r = await saveTransaction({ id: initial?.id, kind, amount: value, category, description, date, paid_by: paidBy || null });
+      const r = await saveTransaction({ id: initial?.id, kind, amount: value, category, description, date, paid_by: paidBy || null, emoji });
       if (r.ok) onClose();
       else setMsg(r.error);
     });
@@ -106,20 +110,27 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
 
         {!initial && (
           <div className="mb-4 rounded-2xl bg-wash p-3">
-            <label className="label">⚡ Atalho: escreva e preenche sozinho</label>
+            <label className="label">
+              <svg style={{ display: "inline", verticalAlign: "-2px", marginRight: 6 }} width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="text-warn"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+              Atalho: escreva e preenche sozinho
+            </label>
             <div className="flex gap-2">
-              <input
-                className="input"
-                placeholder="mercado 85,90 ontem"
-                value={quick}
-                onChange={(e) => setQuick(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") {
-                    e.preventDefault();
-                    if (quick.trim()) interpret(quick);
-                  }
-                }}
-              />
+              <div className="min-w-0 flex-1">
+                <EmojiField value={emoji} onChange={setEmoji} name="" placeholder={emojiFor(category)}>
+                  <input
+                    className="input h-full"
+                    placeholder="mercado 85,90 ontem"
+                    value={quick}
+                    onChange={(e) => setQuick(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter") {
+                        e.preventDefault();
+                        if (quick.trim()) interpret(quick);
+                      }
+                    }}
+                  />
+                </EmojiField>
+              </div>
               <button type="button" className="btn" disabled={!quick.trim()} onClick={() => interpret(quick)}>OK</button>
             </div>
           </div>
@@ -145,7 +156,9 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
           </div>
           <div>
             <label className="label">Descrição</label>
-            <CapInput className="input" value={description} onChange={setDescription} maxLength={200} placeholder="Ex.: Mercado da semana" />
+            <EmojiField value={emoji} onChange={setEmoji} name="" placeholder={emojiFor(category)}>
+              <CapInput className="input h-full" value={description} onChange={setDescription} maxLength={200} placeholder="Ex.: Mercado da semana" />
+            </EmojiField>
           </div>
           <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">
             <div>

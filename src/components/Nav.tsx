@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import ThemeToggle from "./ThemeToggle";
+import { TourLink } from "./Tour";
 import { IconBill, IconHome, IconList, IconSave, IconTarget } from "./Icons";
 
 const ITEMS = [
@@ -12,6 +13,8 @@ const ITEMS = [
   { href: "/guardar", label: "Guardar", Icon: IconSave },
   { href: "/orcamento", label: "Orçamento", Icon: IconTarget },
 ];
+
+const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/contas": "contas", "/guardar": "guardar", "/orcamento": "orcamento" };
 
 function useItems() {
   const path = usePathname();
@@ -27,7 +30,7 @@ function Bottom() {
   return (
     <>
       {useItems().map(({ Icon, ...i }) => (
-        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
+        <Link key={i.href} href={i.to} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
           <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
           {i.label}
         </Link>
@@ -40,7 +43,7 @@ function Side() {
   return (
     <>
       {useItems().map(({ Icon, ...i }) => (
-        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
+        <Link key={i.href} href={i.to} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
           <Icon />
           {i.label}
         </Link>
@@ -71,7 +74,7 @@ export default function Nav() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-full.png" alt="Contas Casal" width={168} height={168} className="mx-auto mb-6 h-40 w-40 rounded-3xl" />
         <nav className="grid gap-1"><Suspense fallback={null}><Side /></Suspense></nav>
-        <div className="mt-auto"><ThemeToggle /></div>
+        <div className="mt-auto grid gap-3"><TourLink className="px-3" /><ThemeToggle /></div>
       </aside>
     </>
   );

@@ -287,7 +287,7 @@ export function EmojiPicker({ value, onPick, autoFocus = false }: { value: strin
 }
 
 /** Campo "Nome" com botão de emoji ao lado; abre a janela de emojis (folha no celular, janela central no computador). */
-export function EmojiField({ defaultEmoji = "", name = "emoji", value, onChange, children }: { defaultEmoji?: string; name?: string; value?: string; onChange?: (e: string) => void; children: React.ReactNode }) {
+export function EmojiField({ defaultEmoji = "", name = "emoji", value, onChange, placeholder = "🙂", children }: { defaultEmoji?: string; name?: string; value?: string; onChange?: (e: string) => void; placeholder?: string; children: React.ReactNode }) {
   const [own, setOwn] = useState(defaultEmoji);
   const [open, setOpen] = useState(false);
   const emoji = value ?? own;
@@ -310,7 +310,7 @@ export function EmojiField({ defaultEmoji = "", name = "emoji", value, onChange,
           onClick={() => setOpen(true)}
           className="grid w-12 shrink-0 place-items-center rounded-xl border border-line bg-wash text-2xl transition hover:bg-line"
         >
-          {emoji || <span className="text-xl opacity-50">🙂</span>}
+          {emoji || <span className="text-xl opacity-50">{placeholder}</span>}
         </button>
         <div className="min-w-0 flex-1">{children}</div>
       </div>

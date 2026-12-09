@@ -10,6 +10,7 @@ export type Transaction = {
   description: string;
   date: string; // YYYY-MM-DD
   paid_by: string | null;
+  emoji?: string | null;
 };
 
 export type Bill = {

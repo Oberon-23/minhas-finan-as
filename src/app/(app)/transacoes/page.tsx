@@ -13,7 +13,7 @@ export default async function Transacoes({ searchParams }: { searchParams: Promi
   const { sb, me, members } = await getContext();
   const { from, to } = monthRange(month);
 
-  let q = sb.from("transactions").select("id,kind,amount,category,description,date,paid_by").gte("date", from).lte("date", to);
+  let q = sb.from("transactions").select("id,kind,amount,category,description,date,paid_by,emoji").gte("date", from).lte("date", to);
   if (kind) q = q.eq("kind", kind);
   const { data } = await q.order("date", { ascending: false }).order("created_at", { ascending: false });
   const items = ((data ?? []) as Transaction[]).map((t) => ({ ...t, amount: Number(t.amount) }));

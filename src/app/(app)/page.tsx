@@ -13,7 +13,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   const { to } = monthRange(win.end);
 
   const [{ data: txs }, { data: billsData }, { data: pays }, { data: budgetsData }] = await Promise.all([
-    sb.from("transactions").select("id,kind,amount,category,description,date,paid_by").gte("date", from).lte("date", to).limit(5000),
+    sb.from("transactions").select("id,kind,amount,category,description,date,paid_by,emoji").gte("date", from).lte("date", to).limit(5000),
     sb.from("bills").select("*").eq("active", true),
     sb.from("bill_payments").select("bill_id").eq("month", month),
     sb.from("budgets").select("category,monthly_limit"),

@@ -19,6 +19,7 @@ export type TxInput = {
   description: string;
   date: string;
   paid_by: string | null;
+  emoji?: string;
 };
 
 function validTx(t: TxInput) {
@@ -39,6 +40,7 @@ export async function saveTransaction(t: TxInput): Promise<Result> {
     description: capFirst(t.description.trim().slice(0, 200)),
     date: t.date,
     paid_by: t.paid_by,
+    emoji: (t.emoji ?? "").trim().slice(0, 16) || null,
   };
   const { error } = t.id
     ? await sb.from("transactions").update(row).eq("id", t.id)
@@ -111,7 +113,7 @@ export async function payBill(billId: string, month: string, amount: number, pai
   if (!/^\d{4}-\d{2}$/.test(month)) return fail("Mês inválido.");
   if (!(amount > 0)) return fail("Informe o valor pago.");
   const { sb, me, householdId } = await getContext();
-  const { data: bill } = await sb.from("bills").select("id,name,category,due_day").eq("id", billId).single();
+  const { data: bill } = await sb.from("bills").select("id,name,category,due_day,emoji").eq("id", billId).single();
   if (!bill) return fail("Conta não encontrada.");
 
   const { data: existing } = await sb.from("bill_payments").select("id").eq("bill_id", billId).eq("month", month).maybeSingle();
@@ -129,6 +131,7 @@ export async function payBill(billId: string, month: string, amount: number, pai
       amount: Math.round(amount * 100) / 100,
       category: bill.category,
       description: bill.name,
+      emoji: bill.emoji ?? null,
       date,
       paid_by: paidBy,
       created_by: me.id,

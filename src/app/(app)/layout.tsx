@@ -4,6 +4,7 @@ import AddButton from "@/components/AddButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ConfirmProvider } from "@/components/Confirm";
 import { CategoriesProvider } from "@/components/Categories";
+import Tour from "@/components/Tour";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       {children}
       <AddButton members={members} meId={me.id} />
       <Nav />
+      <Tour />
     </div>
     </CategoriesProvider>
     </ConfirmProvider>
