@@ -3,10 +3,10 @@ import "./globals.css";
 import SwRegister from "@/components/SwRegister";
 
 export const metadata: Metadata = {
-  title: "Casal Finanças",
+  title: "Contas Casal",
   description: "Gastos e contas da casa, só para nós dois.",
   manifest: "/manifest.webmanifest",
-  appleWebApp: { capable: true, title: "Finanças", statusBarStyle: "default" },
+  appleWebApp: { capable: true, title: "Contas Casal", statusBarStyle: "default" },
   icons: { apple: "/apple-touch-icon.png" },
   robots: { index: false, follow: false },
 };

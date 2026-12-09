@@ -1,4 +1,4 @@
-# 🏡 Casal Finanças — versão só de layout
+# 🏡 Contas Casal — versão só de layout
 
 App de gastos para o casal (PWA), em Next.js 15 + Tailwind.
 Esta versão é **só o layout**: sem login e sem banco. Os dados são de exemplo, ficam em memória

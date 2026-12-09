@@ -55,7 +55,7 @@ export function Logo() {
         <span className="absolute left-0 top-0 h-7 w-7 rounded-full bg-cobalt" />
         <span className="absolute left-4 top-0 h-7 w-7 rounded-full bg-coral opacity-90" />
       </span>
-      <span className="font-display text-xl font-extrabold leading-none tracking-tight">casa</span>
+      <span className="font-display text-xl font-extrabold leading-none tracking-tight">contas casal</span>
     </span>
   );
 }

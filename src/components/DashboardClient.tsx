@@ -1,7 +1,7 @@
 "use client";
 import { useMemo, useState } from "react";
-import Link from "next/link";
 import { Bars, type MonthPoint } from "./Charts";
+import PendingBills from "./PendingBills";
 import { Dot, personColor } from "./Person";
 import { brl, dayLabel, PALETTE, shiftMonth } from "@/lib/format";
 import { emojiFor } from "@/lib/categories";
@@ -200,28 +200,7 @@ export default function DashboardClient({
 
       {(pending.length > 0 || alerts.length > 0) && (
         <div className="grid gap-5 md:grid-cols-2">
-          {pending.length > 0 && (
-            <section className="card p-5">
-              <div className="mb-2 flex items-baseline justify-between">
-                <h2 className="text-xl font-bold">Contas a pagar</h2>
-                <Link href={`/contas?m=${month}`} className="text-sm font-semibold text-cobalt">Ver todas</Link>
-              </div>
-              <ul className="divide-y divide-line">
-                {pending.slice(0, 6).map((b) => (
-                  <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
-                    <span className="flex items-center gap-3">
-                      <span className={`grid h-9 w-9 place-items-center rounded-lg font-display text-sm font-bold ${b.overdue ? "bg-neg text-white" : "bg-wash"}`}>{b.due_day}</span>
-                      <span className="font-semibold">{b.name}</span>
-                    </span>
-                    <span className="text-right text-sm">
-                      {b.amount ? <b className="block">{brl(b.amount)}</b> : null}
-                      <span className={b.overdue ? "font-semibold text-neg" : "text-mute"}>{b.overdue ? "atrasada" : `vence dia ${b.due_day}`}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+          {pending.length > 0 && <PendingBills rows={pending} month={month} />}
 
           {alerts.length > 0 && (
             <section className="card p-5">

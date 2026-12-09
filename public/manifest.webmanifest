@@ -1,6 +1,6 @@
 {
-  "name": "Casal Finanças",
-  "short_name": "Finanças",
+  "name": "Contas Casal",
+  "short_name": "Contas Casal",
   "description": "Gastos e contas da casa, só para nós dois.",
   "start_url": "/",
   "display": "standalone",
