@@ -12,12 +12,14 @@ type Alert = { category: string; spent: number; limit: number };
 
 export default function DashboardClient({
   month,
+  windowStart,
   members,
   txs,
   pending,
   budgets,
 }: {
   month: string;
+  windowStart: string;
   members: Pick<Profile, "id" | "name">[];
   txs: Transaction[]; // últimos 6 meses
   pending: BillRow[];
@@ -44,7 +46,7 @@ export default function DashboardClient({
 
   const series: MonthPoint[] = useMemo(
     () =>
-      Array.from({ length: 6 }, (_, i) => shiftMonth(month, i - 5)).map((key) => {
+      Array.from({ length: 6 }, (_, i) => shiftMonth(windowStart, i)).map((key) => {
         const mm = f.filter((t) => t.date.startsWith(key));
         return {
           key,
@@ -52,7 +54,7 @@ export default function DashboardClient({
           expense: mm.filter((t) => t.kind === "expense").reduce((s, t) => s + t.amount, 0),
         };
       }),
-    [f, month],
+    [f, windowStart],
   );
 
   const detail = useMemo(() => {
@@ -78,8 +80,8 @@ export default function DashboardClient({
   );
 
   const [pa, pb] = members;
-  const split = person === "all" && members.length === 2 && expense > 0;
-  const diff = split ? spentBy(pa.id) - expense / 2 : 0;
+  const split = person === "all" && members.length === 2;
+  const diff = split && expense > 0 ? spentBy(pa.id) - expense / 2 : 0;
   const monthName = new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1));
 
   return (
@@ -108,7 +110,8 @@ export default function DashboardClient({
           <div className="mt-7 border-t border-white/10 pt-5">
             <p className="mb-3 text-sm text-white/60">Quem pagou o quê</p>
             <div className="flex h-4 gap-1" role="img" aria-label={`${pa.name} pagou ${brl(spentBy(pa.id))}, ${pb.name} pagou ${brl(spentBy(pb.id))}`}>
-              {members.map((m) => (
+              {expense === 0 && <div className="w-full rounded-full bg-white/10" />}
+              {expense > 0 && members.map((m) => (
                 <div key={m.id} className="rounded-full transition-all duration-500" style={{ width: `${(spentBy(m.id) / expense) * 100}%`, background: personColor(m.name), minWidth: spentBy(m.id) > 0 ? 8 : 0 }} />
               ))}
             </div>
@@ -121,7 +124,7 @@ export default function DashboardClient({
               ))}
             </div>
             <p className="mt-4 rounded-2xl bg-white/[.07] px-4 py-3 text-sm">
-              {Math.abs(diff) < 0.005 ? (
+              {expense === 0 ? "Sem gastos neste mês, então não há nada para dividir." : Math.abs(diff) < 0.005 ? (
                 "Estão empatados: ninguém precisa repassar."
               ) : (
                 <>Para dividir meio a meio, <b>{diff > 0 ? pb.name : pa.name}</b> repassa <b className="text-lime">{brl(Math.abs(diff))}</b> para <b>{diff > 0 ? pa.name : pb.name}</b>.</>
@@ -132,13 +135,13 @@ export default function DashboardClient({
       </section>
 
       <div className="grid gap-5 md:grid-cols-[1.15fr_1fr]">
-        <section className="card p-5">
+        <section className="card p-5 min-h-[33rem]">
           <h2 className="mb-4 text-xl font-bold">Para onde foi</h2>
           {slices.length === 0 ? (
             <p className="text-mute">Nenhum gasto neste mês. Toque em Lançar para adicionar.</p>
           ) : (
             <ul className="grid gap-1">
-              {slices.map((s) => (
+              {slices.slice(0, 7).map((s) => (
                 <li key={s.label}>
                   <button
                     aria-pressed={cat === s.label}
@@ -155,6 +158,12 @@ export default function DashboardClient({
                   </button>
                 </li>
               ))}
+              {slices.length > 7 && (
+                <li className="flex items-baseline justify-between gap-3 px-2.5 py-2 text-mute">
+                  <span>+ {slices.length - 7} outras categorias</span>
+                  <span><b className="text-ink">{brl(slices.slice(7).reduce((a, x) => a + x.value, 0))}</b></span>
+                </li>
+              )}
             </ul>
           )}
         </section>

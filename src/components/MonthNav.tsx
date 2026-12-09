@@ -15,8 +15,8 @@ export default function MonthNav({ month, base }: { month: string; base: string 
         {name} <span className="font-medium text-mute">{year}</span>
       </h1>
       <div className="flex gap-2">
-        <Link href={q(shiftMonth(month, -1))} className={btn} aria-label="Mês anterior"><Arrow flip /></Link>
-        <Link href={q(shiftMonth(month, 1))} className={btn} aria-label="Próximo mês"><Arrow /></Link>
+        <Link href={q(shiftMonth(month, -1))} scroll={false} className={btn} aria-label="Mês anterior"><Arrow flip /></Link>
+        <Link href={q(shiftMonth(month, 1))} scroll={false} className={btn} aria-label="Próximo mês"><Arrow /></Link>
       </div>
     </div>
   );

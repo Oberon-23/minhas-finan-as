@@ -42,3 +42,12 @@ export const monthShort = (key: string) => {
 };
 
 export const PALETTE = ["#2a46f5", "#ff4f72", "#0fa37f", "#f2a31b", "#8a5cf6", "#14a6d6", "#e0662b", "#7b8497", "#c7399a", "#5c8a1e"];
+
+/** Janela fixa de 6 meses: termina no mês atual e só se move se o mês aberto estiver fora dela. */
+export const chartWindow = (month: string, nowKey: string) => {
+  let end = nowKey;
+  let start = shiftMonth(end, -5);
+  if (month < start) { start = month; end = shiftMonth(month, 5); }
+  else if (month > end) { end = month; start = shiftMonth(month, -5); }
+  return { start, end };
+};

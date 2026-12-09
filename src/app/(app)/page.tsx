@@ -1,6 +1,6 @@
 import { getContext } from "@/lib/data";
 import { billApplies, validMonth } from "@/lib/bills";
-import { monthKey, monthRange, shiftMonth, todayISO } from "@/lib/format";
+import { chartWindow, monthKey, monthRange, shiftMonth, todayISO } from "@/lib/format";
 import MonthNav from "@/components/MonthNav";
 import DashboardClient from "@/components/DashboardClient";
 import type { Bill, Transaction } from "@/lib/types";
@@ -8,8 +8,9 @@ import type { Bill, Transaction } from "@/lib/types";
 export default async function Dashboard({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const month = validMonth((await searchParams).m, monthKey());
   const { sb, members } = await getContext();
-  const from = `${shiftMonth(month, -5)}-01`;
-  const { to } = monthRange(month);
+  const win = chartWindow(month, monthKey());
+  const from = `${shiftMonth(win.start, -1)}-01`;
+  const { to } = monthRange(win.end);
 
   const [{ data: txs }, { data: billsData }, { data: pays }, { data: budgetsData }] = await Promise.all([
     sb.from("transactions").select("id,kind,amount,category,description,date,paid_by").gte("date", from).lte("date", to).limit(5000),
@@ -36,7 +37,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   return (
     <div className="grid gap-4">
       <MonthNav month={month} base="/" />
-      <DashboardClient month={month} members={members} txs={list} pending={pending} budgets={budgets} />
+      <DashboardClient month={month} windowStart={win.start} members={members} txs={list} pending={pending} budgets={budgets} />
     </div>
   );
 }
