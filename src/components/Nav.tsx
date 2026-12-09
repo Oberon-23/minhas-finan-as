@@ -28,7 +28,7 @@ function Bottom() {
     <>
       {useItems().map(({ Icon, ...i }) => (
         <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
-          <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-lime text-[#14161c]" : ""}`}><Icon /></span>
+          <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
           {i.label}
         </Link>
       ))}

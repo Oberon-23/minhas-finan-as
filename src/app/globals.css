@@ -24,7 +24,7 @@
   --color-hero-bar: #231d14;
   --color-cobalt: #2a46f5;
   --color-coral: #ff4f72;
-  --color-lime: #d8f449;
+  --color-blush: #f6c3cd;
   --color-sun: #ffd23f;
   --color-sun-soft: #fbedbd;
   --color-sun-ink: #3d2f00;
@@ -53,8 +53,8 @@ html.dark {
   --color-hero-line: rgba(255, 255, 255, 0.1);
   --color-hero-chip: rgba(255, 255, 255, 0.07);
   --color-hero-track: rgba(255, 255, 255, 0.15);
-  --color-hero-accent: #d8f449;
-  --color-hero-bar: #d8f449;
+  --color-hero-accent: #f2dba8;
+  --color-hero-bar: #f2dba8;
   --color-sun-ink: #ffe28a;
   color-scheme: dark;
 }

@@ -13,7 +13,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <span className="md:hidden"><Logo /></span>
         <span className="hidden text-sm text-mute md:block">Olá, <b className="font-semibold text-ink">{me.name}</b></span>
         <span className="flex items-center gap-2">
-          <span className="rounded-full bg-lime px-3 py-1 text-xs font-bold text-[#14161c]"><span className="min-[380px]:hidden">exemplo</span><span className="hidden min-[380px]:inline">dados de exemplo</span></span>
+          <span className="rounded-full bg-blush px-3 py-1 text-xs font-bold text-[#14161c]"><span className="min-[380px]:hidden">exemplo</span><span className="hidden min-[380px]:inline">dados de exemplo</span></span>
           <span className="md:hidden"><ThemeToggle compact /></span>
         </span>
       </header>
