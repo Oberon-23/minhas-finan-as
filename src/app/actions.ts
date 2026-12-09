@@ -164,3 +164,31 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
     .upsert({ household_id: householdId, category, monthly_limit: Math.round(limit * 100) / 100 }, { onConflict: "household_id,category" });
   return error ? fail("Não foi possível salvar o orçamento.") : done();
 }
+
+export type GoalInput = { id?: string; name: string; emoji: string; target: number; monthly_plan: number };
+
+export async function saveGoal(gl: GoalInput): Promise<Result> {
+  const name = gl.name.trim().slice(0, 60);
+  if (!name) return fail("Dê um nome para o objetivo.");
+  if (!(gl.target > 0) || gl.target > 100_000_000) return fail("Informe o valor da meta.");
+  if (gl.monthly_plan < 0) return fail("O valor mensal não pode ser negativo.");
+  const { sb, householdId } = await getContext();
+  const row = { name, emoji: gl.emoji || "🎯", target: Math.round(gl.target * 100) / 100, monthly_plan: Math.round(gl.monthly_plan * 100) / 100 };
+  const { error } = gl.id ? await sb.from("goals").update(row).eq("id", gl.id) : await sb.from("goals").insert({ ...row, household_id: householdId });
+  return error ? fail("Não foi possível salvar.") : done();
+}
+
+export async function deleteGoal(id: string): Promise<Result> {
+  const { sb } = await getContext();
+  const { error } = await sb.from("goals").delete().eq("id", id);
+  return error ? fail("Não foi possível excluir.") : done();
+}
+
+/** amount > 0 guarda; amount < 0 retira. */
+export async function addDeposit(goalId: string, amount: number, paidBy: string | null, date: string): Promise<Result> {
+  if (!amount || Math.abs(amount) > 100_000_000) return fail("Informe um valor maior que zero.");
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail("Data inválida.");
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("goal_deposits").insert({ goal_id: goalId, household_id: householdId, amount: Math.round(amount * 100) / 100, date, paid_by: paidBy });
+  return error ? fail("Não foi possível guardar.") : done();
+}

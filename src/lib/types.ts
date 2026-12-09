@@ -24,3 +24,14 @@ export type Bill = {
 };
 
 export type Budget = { category: string; monthly_limit: number };
+
+export type GoalView = {
+  id: string;
+  name: string;
+  emoji: string;
+  target: number;
+  monthly_plan: number;
+  saved: number;
+  thisMonth: number;
+  byPerson: Record<string, number>;
+};

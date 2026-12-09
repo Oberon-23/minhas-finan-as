@@ -53,7 +53,27 @@ function seed(): Db {
     id, household_id: HH, name, amount, due_day, cadence, annual_month, category, active: true, created_at: "2026-01-01T00:00:00Z",
   });
   const curMonth = key(0);
+  const goals = [
+    { id: "g1", household_id: HH, name: "Reserva de emergência", emoji: "🛟", target: 15000, monthly_plan: 600, created_at: "2026-01-01T00:00:00Z" },
+    { id: "g2", household_id: HH, name: "Viagem de férias", emoji: "✈️", target: 6000, monthly_plan: 300, created_at: "2026-01-01T00:00:00Z" },
+    { id: "g3", household_id: HH, name: "Móveis da casa", emoji: "🛋️", target: 4000, monthly_plan: 250, created_at: "2026-01-01T00:00:00Z" },
+  ];
+  const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const goal_deposits: Row[] = [];
+  let di = 1;
+  for (let back = 5; back >= 0; back--) {
+    const date = `${key(back)}-06`;
+    if (date > today) continue;
+    goals.forEach((gl, gi) => {
+      [BRENO, ERICKA].forEach((who, wi) => {
+        const amount = Math.round((gl.monthly_plan / 2) * (back % 3 === 0 && wi === 1 ? 0.6 : 1));
+        goal_deposits.push({ id: `d${di++}`, goal_id: gl.id, household_id: HH, amount: amount + gi * 0, date, paid_by: who, created_at: `${date}T12:00:00Z` });
+      });
+    });
+  }
   return {
+    goals,
+    goal_deposits,
     households: [{ id: HH, name: "Nossa casa", created_at: "2026-01-01T00:00:00Z" }],
     profiles: [
       { id: BRENO, household_id: HH, name: "Breno", created_at: "2026-01-01T00:00:00Z" },
@@ -165,6 +185,7 @@ class Query<T = any[]> implements PromiseLike<Result<T>> {
     const dead = rows.filter(match);
     db()[this.table] = rows.filter((r) => !dead.includes(r));
     if (this.table === "bills") db().bill_payments = db().bill_payments.filter((p) => !dead.some((b) => b.id === p.bill_id));
+    if (this.table === "goals") db().goal_deposits = db().goal_deposits.filter((d) => !dead.some((x) => x.id === d.goal_id));
     if (this.table === "transactions") db().bill_payments.forEach((p) => { if (dead.some((t) => t.id === p.transaction_id)) p.transaction_id = null; });
     return { data: null, error: null };
   }

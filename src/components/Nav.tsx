@@ -3,12 +3,13 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense } from "react";
 import ThemeToggle from "./ThemeToggle";
-import { IconBill, IconHome, IconList, IconTarget } from "./Icons";
+import { IconBill, IconHome, IconList, IconSave, IconTarget } from "./Icons";
 
 const ITEMS = [
   { href: "/", label: "Resumo", Icon: IconHome },
   { href: "/transacoes", label: "Lançamentos", Icon: IconList },
   { href: "/contas", label: "Contas", Icon: IconBill },
+  { href: "/guardar", label: "Guardar", Icon: IconSave },
   { href: "/orcamento", label: "Orçamento", Icon: IconTarget },
 ];
 
@@ -26,8 +27,8 @@ function Bottom() {
   return (
     <>
       {useItems().map(({ Icon, ...i }) => (
-        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[11px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
-          <span className={`grid h-8 w-14 place-items-center rounded-full transition ${i.active ? "bg-lime text-[#14161c]" : ""}`}><Icon /></span>
+        <Link key={i.href} href={i.to} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
+          <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-lime text-[#14161c]" : ""}`}><Icon /></span>
           {i.label}
         </Link>
       ))}
