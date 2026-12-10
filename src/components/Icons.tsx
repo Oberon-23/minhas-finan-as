@@ -8,3 +8,4 @@ export const IconSun = () => <svg {...base}><circle cx="12" cy="12" r="4" /><pat
 export const IconMoon = () => <svg {...base}><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z" /></svg>;
 export const IconSave = () => <svg {...base}><ellipse cx="12" cy="6.5" rx="7" ry="3" /><path d="M5 6.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /><path d="M5 11.5v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5" /></svg>;
 export const IconCart = () => <svg {...base}><path d="M3 4h2.2l2 11h10.2l2-8H6.3" /><circle cx="9" cy="19" r="1.3" /><circle cx="17" cy="19" r="1.3" /></svg>;
+export const IconCalendar = () => <svg {...base}><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M4 10h16M8 3v4M16 3v4" /></svg>;

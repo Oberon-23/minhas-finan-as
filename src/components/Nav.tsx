@@ -4,18 +4,19 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Fragment, Suspense, useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { TourLink } from "./Tour";
-import { IconBill, IconCart, IconHome, IconList, IconSave, IconTarget } from "./Icons";
+import { IconBill, IconCalendar, IconCart, IconHome, IconList, IconSave, IconTarget } from "./Icons";
 
 const ITEMS = [
   { href: "/", label: "Resumo", Icon: IconHome },
   { href: "/transacoes", label: "Lançamentos", short: "Lançam.", Icon: IconList },
+  { href: "/calendario", label: "Calendário", short: "Calend.", Icon: IconCalendar },
   { href: "/contas", label: "Contas", Icon: IconBill },
   { href: "/guardar", label: "Guardar", Icon: IconSave },
   { href: "/orcamento", label: "Orçamento", short: "Orçam.", Icon: IconTarget },
   { href: "/lista", label: "Lista", Icon: IconCart },
 ];
 
-const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/contas": "contas", "/lista": "lista", "/guardar": "guardar", "/orcamento": "orcamento" };
+const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/calendario": "calendario", "/contas": "contas", "/lista": "lista", "/guardar": "guardar", "/orcamento": "orcamento" };
 
 function useItems() {
   const path = usePathname();
@@ -36,9 +37,9 @@ function Bottom() {
       {useItems().map(({ Icon, go, ...i }) => (
         <Fragment key={i.href}>
         {i.href === "/lista" && <span aria-hidden className="mx-1 my-2 block w-px self-stretch bg-line" />}
-        <Link href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold max-[400px]:text-[10px] ${i.active ? "text-ink" : "text-mute"}`}>
-          <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
-          <span className="max-[400px]:hidden">{i.label}</span><span className="hidden max-[400px]:inline">{i.short ?? i.label}</span>
+        <Link href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold max-[700px]:text-[10px] max-[350px]:text-[9px] ${i.active ? "text-ink" : "text-mute"}`}>
+          <span className={`grid h-8 w-12 max-[350px]:w-10 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
+          <span className="max-[700px]:hidden">{i.label}</span><span className="hidden max-[700px]:inline">{i.short ?? i.label}</span>
         </Link>
         </Fragment>
       ))}
