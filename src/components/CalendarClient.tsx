@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { brl, dayLabel } from "@/lib/format";
 import { Dot } from "./Person";
+import TransactionDialog from "./TransactionDialog";
 import type { Profile } from "@/lib/types";
 
 export type CalTx = { id: string; kind: "expense" | "income"; amount: number; category: string; description: string; date: string; paid_by: string | null; emoji: string };
@@ -12,9 +13,11 @@ export type CalDeposit = { date: string; amount: number; goal: string; paid_by: 
 const WEEK = ["D", "S", "T", "Q", "Q", "S", "S"];
 const WEEK_LONG = ["domingo", "segunda", "terça", "quarta", "quinta", "sexta", "sábado"];
 
-export default function CalendarClient({ month, today, txs, bills, deposits, members, fixed }: {
-  month: string; today: string; txs: CalTx[]; bills: CalBill[]; deposits: CalDeposit[]; members: Pick<Profile, "id" | "name">[]; fixed: number;
+export default function CalendarClient({ month, today, txs, bills, deposits, members, fixed, meId }: {
+  month: string; today: string; txs: CalTx[]; bills: CalBill[]; deposits: CalDeposit[]; members: Pick<Profile, "id" | "name">[]; fixed: number; meId: string;
 }) {
+  const [editing, setEditing] = useState<CalTx | null>(null);
+  const [adding, setAdding] = useState(false);
   const [y, m] = month.split("-").map(Number);
   const days = new Date(y, m, 0).getDate();
   const offset = new Date(y, m - 1, 1).getDay();
@@ -144,7 +147,7 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
         </p>
 
         {empty ? (
-          <p className="mt-4 rounded-2xl bg-wash px-4 py-6 text-center text-sm text-mute">Nada registrado neste dia.</p>
+          <p className="mt-4 rounded-2xl bg-wash px-4 py-6 text-center text-sm text-mute">Nada registrado neste dia. Toque em “Lançar neste dia” para adicionar.</p>
         ) : (
           <ul className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2">
             {cur.bills.map((b) => (
@@ -160,7 +163,8 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
               </li>
             ))}
             {cur.tx.map((t) => (
-              <li key={t.id} className="flex items-center gap-3 rounded-2xl bg-wash px-3 py-2.5">
+              <li key={t.id}>
+               <button type="button" onClick={() => setEditing(t)} aria-label={`Editar ${t.description || t.category}`} className="flex w-full items-center gap-3 rounded-2xl bg-wash px-3 py-2.5 text-left transition hover:brightness-95">
                 <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-surface text-lg">{t.emoji || (t.kind === "income" ? "💰" : "🧾")}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-semibold">{t.description || t.category}</span>
@@ -170,6 +174,7 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
                   </span>
                 </span>
                 <b className={`display shrink-0 whitespace-nowrap ${t.kind === "income" ? "text-pos" : "text-neg"}`}>{t.kind === "income" ? "+" : "−"} {brl(t.amount)}</b>
+               </button>
               </li>
             ))}
             {cur.deps.map((d, i) => (
@@ -184,8 +189,10 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
             ))}
           </ul>
         )}
+        <button type="button" onClick={() => setAdding(true)} className="btn mt-4 w-full">+ Lançar neste dia</button>
         <Link href={`/transacoes?m=${month}`} className="mt-3 inline-block py-2 text-sm font-semibold text-cobalt">Ver todos os lançamentos do mês</Link>
       </section>
+      <TransactionDialog open={adding || !!editing} onClose={() => { setAdding(false); setEditing(null); }} members={members as Profile[]} meId={meId} initial={editing ? { ...editing } : null} defaultDate={iso(sel)} />
     </div>
   );
 }

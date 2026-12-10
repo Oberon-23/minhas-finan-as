@@ -18,9 +18,10 @@ type Props = {
   members: Pick<Profile, "id" | "name">[];
   meId: string;
   initial?: Transaction | null;
+  defaultDate?: string;
 };
 
-export default function TransactionDialog({ open, onClose, members, meId, initial }: Props) {
+export default function TransactionDialog({ open, onClose, members, meId, initial, defaultDate }: Props) {
   const [kind, setKind] = useState<Kind>("expense");
   const [amount, setAmount] = useState("");
   const [category, setCategory] = useState("Outros");
@@ -58,10 +59,10 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
       setCategory("Outros");
       setDescription("");
       setEmoji("");
-      setDate(todayISO());
+      setDate(defaultDate ?? todayISO());
       setPaidBy(meId);
     }
-  }, [open, initial, meId]);
+  }, [open, initial, meId, defaultDate]);
 
   if (!open) return null;
   const categoriesFor = (k: Kind): readonly string[] => (k === "income" ? income : expense);

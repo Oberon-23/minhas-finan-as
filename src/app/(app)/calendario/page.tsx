@@ -7,7 +7,7 @@ import type { Bill } from "@/lib/types";
 
 export default async function Calendario({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const month = validMonth((await searchParams).m, monthKey());
-  const { sb, members } = await getContext();
+  const { sb, members, me } = await getContext();
   const { from, to } = monthRange(month);
   const last = Number(to.slice(8));
 
@@ -31,7 +31,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <MonthNav month={month} base="/calendario" />
-      <CalendarClient month={month} today={todayISO()} txs={list} bills={bills} deposits={deposits} members={members} fixed={fixed.salary + fixed.benefit} />
+      <CalendarClient month={month} today={todayISO()} txs={list} bills={bills} deposits={deposits} members={members} meId={me.id} fixed={fixed.salary + fixed.benefit} />
     </div>
   );
 }
