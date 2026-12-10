@@ -86,20 +86,16 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
     e.preventDefault();
     const value = parseAmount(amount);
     if (!value) return setMsg("Informe um valor maior que zero.");
+    onClose(); // fecha na hora; o servidor salva em segundo plano e a lista atualiza em seguida
     start(async () => {
-      const r = await saveTransaction({ id: initial?.id, kind, amount: value, category, description, date, paid_by: paidBy || null, emoji });
-      if (r.ok) onClose();
-      else setMsg(r.error);
+      await saveTransaction({ id: initial?.id, kind, amount: value, category, description, date, paid_by: paidBy || null, emoji });
     });
   }
 
   async function remove() {
     if (!initial || !(await confirm({ title: "Excluir este lançamento?", body: "Essa ação não pode ser desfeita.", emoji: "💸" }))) return;
-    start(async () => {
-      const r = await deleteTransaction(initial.id);
-      if (r.ok) onClose();
-      else setMsg(r.error);
-    });
+    onClose();
+    start(async () => { await deleteTransaction(initial.id); });
   }
 
   return (

@@ -83,7 +83,8 @@ export default function BillsClient({
                   onClick={() => {
                     const v = parseAmount(payAmount);
                     if (!v) return setMsg("Informe o valor pago.");
-                    run(() => payBill(bill.id, month, v, null), () => setPaying(null));
+                    setPaying(null);
+                    run(() => payBill(bill.id, month, v, null));
                   }}
                 >
                   Confirmar pagamento
