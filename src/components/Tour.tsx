@@ -215,7 +215,7 @@ export default function Tour() {
 /** Botão discreto para rever o tour. */
 export function TourLink({ className = "" }: { className?: string }) {
   return (
-    <button type="button" className={`inline-flex items-center gap-2 text-sm font-semibold text-mute transition hover:text-ink ${className}`} onClick={() => window.dispatchEvent(new Event(START_TOUR))}>
+    <button type="button" className={`inline-flex items-center gap-2 max-md:min-h-10 text-sm font-semibold text-mute transition hover:text-ink ${className}`} onClick={() => window.dispatchEvent(new Event(START_TOUR))}>
       <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full border border-current text-xs">?</span> Ver o tour
     </button>
   );

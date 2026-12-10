@@ -39,7 +39,7 @@ export default function Scroller({ className = "", fill = false, children }: { c
         <button
           type="button"
           onClick={() => ref.current?.scrollBy({ top: Math.max(120, ref.current.clientHeight * 0.8), behavior: "smooth" })}
-          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
+          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 max-md:min-h-10 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
         >
           <span className="[@media(hover:hover)]:hidden">Deslize para ver mais</span>
           <span className="hidden [@media(hover:hover)]:inline">Ver mais</span>
@@ -49,7 +49,7 @@ export default function Scroller({ className = "", fill = false, children }: { c
         <button
           type="button"
           onClick={() => ref.current?.scrollTo({ top: 0, behavior: "smooth" })}
-          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
+          className="mx-auto mt-1 flex items-center gap-1 rounded-full px-3 py-1 max-md:min-h-10 text-xs font-semibold text-mute transition hover:bg-wash hover:text-ink"
         >
           Voltar ao topo <span aria-hidden>↑</span>
         </button>

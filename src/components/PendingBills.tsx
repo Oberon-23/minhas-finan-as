@@ -85,7 +85,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           <h2 className="text-xl font-bold">Contas a pagar</h2>
           <p className="text-sm text-sun-ink">{hello}</p>
         </div>
-        <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 text-sm font-bold text-[#14161c] transition active:scale-95">Ver todas</Link>
+        <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-bold text-[#14161c] transition active:scale-95">Ver todas</Link>
       </div>
 
       <div className="grid gap-x-6 @2xl:grid-cols-2">
@@ -154,7 +154,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
                 </span>
               </span>
               {b.overdue ? (
-                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 text-sm font-bold text-[#14161c] transition active:scale-95">Pagar</Link>
+                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-bold text-[#14161c] transition active:scale-95">Pagar</Link>
               ) : (
                 <button onClick={() => toggle(b.id)} aria-pressed={on.includes(b.id)} aria-label={`${on.includes(b.id) ? "Desativar" : "Ativar"} lembrete de ${b.name}`} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition ${on.includes(b.id) ? "bg-sun text-[#14161c]" : "text-mute hover:bg-wash"}`}>
                   <Bell on={on.includes(b.id)} />

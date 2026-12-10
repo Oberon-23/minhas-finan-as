@@ -73,7 +73,7 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
           <p className="col-span-3 mt-1 border-t border-hero-line pt-2 text-xs text-on-hero-mute">
             {txs.length} {txs.length === 1 ? "lançamento" : "lançamentos"} · {paidBills} de {bills.length} contas pagas{saved > 0 ? ` · ${brl(saved)} guardados` : ""}
             {topDay ? (
-              <button type="button" onClick={() => pick(topDay)} className="mt-1 block text-left underline-offset-2 hover:underline">Dia mais caro: {topDay}/{String(m).padStart(2, "0")} · {brl(maxOut)}</button>
+              <button type="button" onClick={() => pick(topDay)} className="mt-0.5 block py-2.5 text-left underline-offset-2 hover:underline">Dia mais caro: {topDay}/{String(m).padStart(2, "0")} · {brl(maxOut)}</button>
             ) : null}
           </p>
         </section>
@@ -134,8 +134,8 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
           <h2 className="display text-xl font-bold">{dayLabel(iso(sel)).replace(".", "")}</h2>
           <div className="flex shrink-0 items-center gap-1">
             {todayNum !== null && sel !== todayNum && <button type="button" onClick={() => setSel(todayNum)} className="btn-ghost rounded-full px-3 py-1 text-xs font-semibold">Hoje</button>}
-            <button type="button" aria-label="Dia anterior" disabled={sel <= 1} onClick={() => setSel(sel - 1)} className="btn-ghost grid h-8 w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">‹</button>
-            <button type="button" aria-label="Próximo dia" disabled={sel >= days} onClick={() => setSel(sel + 1)} className="btn-ghost grid h-8 w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">›</button>
+            <button type="button" aria-label="Dia anterior" disabled={sel <= 1} onClick={() => setSel(sel - 1)} className="btn-ghost grid h-10 w-10 md:h-8 md:w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">‹</button>
+            <button type="button" aria-label="Próximo dia" disabled={sel >= days} onClick={() => setSel(sel + 1)} className="btn-ghost grid h-10 w-10 md:h-8 md:w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">›</button>
           </div>
         </div>
         <p className="text-sm text-mute">
@@ -184,7 +184,7 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
             ))}
           </ul>
         )}
-        <Link href={`/transacoes?m=${month}`} className="mt-4 inline-block text-sm font-semibold text-cobalt">Ver todos os lançamentos do mês</Link>
+        <Link href={`/transacoes?m=${month}`} className="mt-3 inline-block py-2 text-sm font-semibold text-cobalt">Ver todos os lançamentos do mês</Link>
       </section>
     </div>
   );

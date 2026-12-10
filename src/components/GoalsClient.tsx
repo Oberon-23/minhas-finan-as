@@ -132,7 +132,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
                 <div className="min-w-0 flex-1">
                   <h2 className="break-words text-xl font-bold leading-tight">{g.name}</h2>
                 </div>
-                <button className="shrink-0 rounded-full px-2.5 py-1 text-sm font-semibold text-cobalt hover:bg-wash" onClick={() => setEdit(g)}>Editar</button>
+                <button className="shrink-0 rounded-full px-3 py-1 max-md:min-h-10 text-sm font-semibold text-cobalt hover:bg-wash" onClick={() => setEdit(g)}>Editar</button>
               </div>
               <p className="-mt-1 text-sm text-mute">{forecast(g)}</p>
               <div>
