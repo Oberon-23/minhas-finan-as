@@ -20,7 +20,7 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
 
   const save = (kind: Kind) =>
     start(async () => {
-      const v = sumExpression(val);
+      const v = val.trim() === "" ? 0 : sumExpression(val);
       if (v === null || v < 0) return setMsg("Não entendi essa conta. Use números separados por +, como 3982 + 4414.");
       const r = await saveFixedIncome(kind, v);
       if (r.ok) { setMsg(null); setEditing(null); } else setMsg(r.error);
@@ -43,11 +43,12 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
             {editing === r.kind ? (
               <div className="mt-2 grid gap-2">
                 <div className="flex gap-2">
-                  <input className="input min-w-0 flex-1" placeholder="Ex.: 3982 + 4414" value={val} onChange={(e) => setVal(e.target.value)} autoFocus aria-label={r.title} autoComplete="off" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(r.kind); } }} />
+                  <input className="input min-w-0 flex-1" placeholder="3982 + 4414" value={val} onChange={(e) => setVal(e.target.value)} autoFocus aria-label={r.title} autoComplete="off" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(r.kind); } }} />
                   <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-bold" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
+                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-3 text-sm font-semibold !text-neg" disabled={val === ""} onClick={() => setVal("")}>Limpar</button>
                 </div>
                 <p className="text-sm text-mute">
-                  {val.trim() === "" ? "Some os valores dos dois com +, e o total é calculado." : total === null ? "Continue digitando…" : <>Total: <b className="text-ink">{brl(total)}</b></>}
+                  {val.trim() === "" ? "Some os valores dos dois com +. Salvar vazio zera o valor." : total === null ? "Continue digitando…" : <>Total: <b className="text-ink">{brl(total)}</b></>}
                 </p>
                 <div className="flex gap-2">
                   <button className="btn-ghost" disabled={pending} onClick={() => setEditing(null)}>Cancelar</button>
