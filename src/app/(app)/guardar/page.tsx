@@ -14,6 +14,9 @@ export default async function Guardar() {
   const { data: txs } = await sb.from("transactions").select("kind,amount,date").gte("date", from);
   const net = new Map<string, number>();
   (txs ?? []).forEach((t) => { const k = String(t.date).slice(0, 7); net.set(k, (net.get(k) ?? 0) + (t.kind === "income" ? 1 : -1) * Number(t.amount)); });
+  const { data: fx } = await sb.from("fixed_income").select("amount");
+  const fixedTotal = (fx ?? []).reduce((a: number, r: { amount: number | string }) => a + Number(r.amount), 0);
+  net.forEach((v, k) => net.set(k, v + fixedTotal));
   const leftover = net.size ? [...net.values()].reduce((a, b) => a + b, 0) / net.size : 0;
   const views: GoalView[] = (goals ?? []).map((g) => {
     const mine = (deps ?? []).filter((d) => d.goal_id === g.id);

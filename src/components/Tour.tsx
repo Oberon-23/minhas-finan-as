@@ -46,6 +46,13 @@ const MARGIN = 12;
 /** Escolhe onde pôr o cartão: abaixo, acima, à direita ou, na falta de espaço, no centro. */
 function place(rect: Rect | null, w: number, h: number): Pos {
   const vw = window.innerWidth, vh = window.innerHeight;
+  if (vw < 640 && rect) {
+    // celular: o cartão fica fixo embaixo (ou no topo, se o alvo estiver embaixo), sem pular de lugar
+    const left = Math.max(MARGIN, (vw - w) / 2);
+    const bottomTop = vh - h - MARGIN;
+    const overlapsBottom = rect.top + rect.height + GAP > bottomTop;
+    return overlapsBottom && rect.top > h + GAP + MARGIN ? { top: MARGIN, left } : { top: bottomTop, left };
+  }
   const center = { top: Math.max(MARGIN, (vh - h) / 2), left: Math.max(MARGIN, (vw - w) / 2) };
   if (!rect) return center;
   const clampX = (x: number) => Math.min(Math.max(MARGIN, x), vw - w - MARGIN);
@@ -111,7 +118,10 @@ export default function Tour() {
         const vh = window.innerHeight;
         const cardH = card.current?.offsetHeight ?? 260;
         const th = Math.min(r.height, vh - cardH - GAP - 2 * MARGIN);
-        const want = th + GAP + cardH + 2 * MARGIN <= vh ? (vh - (th + GAP + cardH)) / 2 : MARGIN + 4;
+        const mobile = window.innerWidth < 640;
+        const want = mobile
+          ? Math.max(MARGIN + 4, (vh - cardH - GAP - MARGIN - th) / 2)
+          : th + GAP + cardH + 2 * MARGIN <= vh ? (vh - (th + GAP + cardH)) / 2 : MARGIN + 4;
         if (!isFixed(el) && Math.abs(r.top - want) > 4) window.scrollTo({ top: window.scrollY + r.top - want, behavior: "smooth" });
         setRectS({ r: rectOf(el), step: i });
       } else if (++tries > 25) clearInterval(find);
@@ -166,7 +176,7 @@ export default function Tour() {
 
       <div
         ref={card}
-        className={`tour-card absolute w-[min(calc(100vw-1.5rem),22rem)] rounded-3xl bg-surface p-5 text-ink shadow-2xl ${glide && !scrolling ? "transition-[top,left] duration-500 ease-out" : ""}`}
+        className={`tour-card absolute w-[min(calc(100vw-1.5rem),22rem)] rounded-3xl bg-surface p-5 text-ink shadow-2xl max-sm:rounded-[1.4rem] max-sm:p-4 ${glide && !scrolling ? "transition-[top,left] duration-500 ease-out" : ""}`}
         style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
       >
         <div key={i} className="tour-swap">
@@ -174,22 +184,22 @@ export default function Tour() {
           <span>Passo {i + 1} de {STEPS.length}</span>
           {!last && <button className="rounded-md px-1 py-0.5 hover:text-ink" onClick={finish}>Pular</button>}
         </div>
-        <div className="mb-2 flex items-center gap-3">
-          <span aria-hidden className="tour-emoji grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush text-2xl">{step.emoji}</span>
-          <h2 className="display text-xl font-bold leading-tight [text-wrap:balance]">{step.title}</h2>
+        <div className="mb-2 flex items-center gap-3 max-sm:mb-1.5 max-sm:gap-2.5">
+          <span aria-hidden className="tour-emoji grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-blush text-2xl max-sm:h-10 max-sm:w-10 max-sm:rounded-xl max-sm:text-xl">{step.emoji}</span>
+          <h2 className="display text-xl font-bold leading-tight [text-wrap:balance] max-sm:text-lg">{step.title}</h2>
         </div>
-        <p className="text-[15px] leading-relaxed text-mute [text-wrap:pretty]">{step.body}</p>
+        <p className="text-[15px] leading-relaxed text-mute [text-wrap:pretty] max-sm:text-sm max-sm:leading-snug">{step.body}</p>
         {step.tip && (
-          <p className="mt-3 flex items-start gap-2 rounded-xl bg-sun-soft px-3 py-2 text-sm font-medium text-sun-ink [text-wrap:pretty]">
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-sun-soft px-3 py-2 text-sm font-medium max-sm:mt-2 max-sm:py-1.5 max-sm:text-[13px] text-sun-ink [text-wrap:pretty]">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="mt-0.5 shrink-0"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
             {step.tip}
           </p>
         )}
         </div>
-        <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 h-1.5 overflow-hidden max-sm:mt-3 max-sm:h-1 rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="mt-4 flex gap-2 max-sm:mt-3">
           {i > 0 && <button className="btn-ghost" onClick={() => setI(i - 1)}>Voltar</button>}
-          <button className="btn flex-1" onClick={() => (last ? finish() : setI(i + 1))} autoFocus>
+          <button className="btn flex-1 max-sm:py-2" onClick={() => (last ? finish() : setI(i + 1))} autoFocus>
             {i === 0 ? "Começar o tour" : last ? "Começar a usar" : "Próximo"}
           </button>
         </div>
