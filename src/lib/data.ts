@@ -1,24 +1,22 @@
-import { cookies } from "next/headers";
-import { store, ME_ID } from "./store";
+import { cache } from "react";
+import { redirect } from "next/navigation";
+import { createClient } from "./supabase/server";
 import type { Profile } from "./types";
 
-export async function getContext() {
-  const sb = store;
+export const getContext = cache(async () => {
+  const sb = await createClient();
+  const { data: { session } } = await sb.auth.getSession(); // o middleware já validou o usuário
+  if (!session) redirect("/login");
   const { data: members } = await sb.from("profiles").select("id,name,household_id").order("created_at");
   const list = (members ?? []) as Profile[];
-  const me = list.find((p) => p.id === ME_ID) ?? list[0];
+  const me = list.find((p) => p.id === session.user.id);
+  if (!me) redirect("/login?erro=perfil");
   return { sb, me, members: list, householdId: me.household_id };
-}
+});
 
-/** Renda fixa do casal (salário e VA/VR). Fica num cookie do aparelho, que funciona em qualquer servidor, até termos banco de dados. */
-export const FIXED_COOKIE = "cc-fixed";
+/** Renda fixa do casal (salário e VA/VR), guardada no banco e igual para os dois. */
 export async function readFixed(): Promise<{ salary: number; benefit: number }> {
-  const raw = (await cookies()).get(FIXED_COOKIE)?.value;
-  const base = { salary: 8500, benefit: 0 };
-  if (!raw) return base;
-  try {
-    const j = JSON.parse(decodeURIComponent(raw));
-    const ok = (n: unknown, d: number) => (typeof n === "number" && n >= 0 && n <= 10_000_000 ? n : d);
-    return { salary: ok(j.salary, base.salary), benefit: ok(j.benefit, base.benefit) };
-  } catch { return base; }
+  const { sb, householdId } = await getContext();
+  const { data } = await sb.from("household_settings").select("salary,benefit").eq("household_id", householdId).maybeSingle();
+  return { salary: Number(data?.salary ?? 0), benefit: Number(data?.benefit ?? 0) };
 }

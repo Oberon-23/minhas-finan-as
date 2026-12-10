@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { cookies } from "next/headers";
-import { FIXED_COOKIE, getContext, readFixed } from "@/lib/data";
+import { redirect } from "next/navigation";
+import { createClient } from "@/lib/supabase/server";
+import { getContext } from "@/lib/data";
 import { DEFAULT_BILLS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
 import { capFirst, monthRange, todayISO } from "@/lib/format";
 
@@ -174,9 +175,9 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
 export async function saveFixedIncome(kind: "salary" | "benefit", amount: number): Promise<Result> {
   if (kind !== "salary" && kind !== "benefit") return fail("Tipo inválido.");
   if (!(amount >= 0) || amount > 10_000_000) return fail("Informe um valor válido.");
-  const cur = await readFixed();
-  const next = { ...cur, [kind]: Math.round(amount * 100) / 100 };
-  (await cookies()).set(FIXED_COOKIE, encodeURIComponent(JSON.stringify(next)), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("household_settings").upsert({ household_id: householdId, [kind]: Math.round(amount * 100) / 100, updated_at: new Date().toISOString() }, { onConflict: "household_id" });
+  if (error) return fail("Não foi possível salvar.");
   return done();
 }
 
@@ -232,4 +233,37 @@ export async function addDeposit(goalId: string, amount: number, paidBy: string 
   const { sb, householdId } = await getContext();
   const { error } = await sb.from("goal_deposits").insert({ goal_id: goalId, household_id: householdId, amount: Math.round(amount * 100) / 100, date, paid_by: paidBy });
   return error ? fail("Não foi possível guardar.") : done();
+}
+
+export async function signOut() {
+  const sb = await createClient();
+  await sb.auth.signOut();
+  redirect("/login");
+}
+
+// Lista de compras (compartilhada). Sem revalidar a página: quem usa já vê a mudança na hora e o outro celular atualiza em tempo real.
+export type ShopItemInput = { id: string; name: string; price: number | null; checked: boolean };
+export async function addShopItem(i: ShopItemInput): Promise<Result> {
+  const name = capFirst(i.name.trim().slice(0, 60));
+  if (!name) return fail("Escreva o item.");
+  const { sb, householdId } = await getContext();
+  const { error } = await sb.from("shopping_items").insert({ id: i.id, household_id: householdId, name, price: i.price && i.price > 0 ? i.price : null, checked: false });
+  return error ? fail("Não foi possível salvar.") : { ok: true };
+}
+export async function setShopChecked(id: string, checked: boolean): Promise<Result> {
+  const { sb } = await getContext();
+  const { error } = await sb.from("shopping_items").update({ checked }).eq("id", id);
+  return error ? fail("Não foi possível salvar.") : { ok: true };
+}
+export async function removeShopItem(id: string): Promise<Result> {
+  const { sb } = await getContext();
+  const { error } = await sb.from("shopping_items").delete().eq("id", id);
+  return error ? fail("Não foi possível excluir.") : { ok: true };
+}
+export async function clearShopItems(onlyChecked = false): Promise<Result> {
+  const { sb, householdId } = await getContext();
+  let q = sb.from("shopping_items").delete().eq("household_id", householdId);
+  if (onlyChecked) q = q.eq("checked", true);
+  const { error } = await q;
+  return error ? fail("Não foi possível limpar.") : { ok: true };
 }

@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { saveTransaction } from "@/app/actions";
+import { addShopItem, clearShopItems, removeShopItem, saveTransaction, setShopChecked } from "@/app/actions";
 import { brl, capFirst, todayISO } from "@/lib/format";
 import { parseAmount } from "@/lib/parse";
 import { MoneyInput } from "./Fields";
@@ -9,12 +9,14 @@ import { useConfirm } from "./Confirm";
 import type { Profile } from "@/lib/types";
 
 type Item = { id: string; name: string; price: number | null; checked: boolean };
-const KEY = "cc-list-v1";
-const uid = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now() + Math.random()));
+const uid = () => {
+  if (typeof crypto !== "undefined" && "randomUUID" in crypto) return crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => { const r = (Math.random() * 16) | 0; return (c === "x" ? r : (r & 3) | 8).toString(16); });
+};
 
-export default function ShoppingList({ members, meId }: { members: Pick<Profile, "id" | "name">[]; meId: string }) {
-  const [items, setItems] = useState<Item[]>([]);
-  const [ready, setReady] = useState(false);
+export default function ShoppingList({ initial }: { members: Pick<Profile, "id" | "name">[]; meId: string; initial: Item[] }) {
+  const [items, setItems] = useState<Item[]>(initial);
+  const ready = true;
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [showPrice, setShowPrice] = useState(false);
@@ -25,14 +27,8 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
   const confirm = useConfirm();
   const input = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    try { const raw = localStorage.getItem(KEY); if (raw) setItems(JSON.parse(raw)); } catch { /* sem storage */ }
-    setReady(true);
-  }, []);
-  useEffect(() => {
-    if (!ready) return;
-    try { localStorage.setItem(KEY, JSON.stringify(items)); } catch { /* sem storage */ }
-  }, [items, ready]);
+  // quando o outro celular muda a lista, a página recebe os dados novos
+  useEffect(() => setItems(initial), [initial]);
 
   const todo = useMemo(() => items.filter((i) => !i.checked), [items]);
   const cart = useMemo(() => items.filter((i) => i.checked), [items]);
@@ -41,16 +37,23 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
   const add = () => {
     const n = capFirst(name.trim().slice(0, 60));
     if (!n) return;
-    setItems((l) => [{ id: uid(), name: n, price: showPrice ? parseAmount(price) ?? null : null, checked: false }, ...l]);
+    const it: Item = { id: uid(), name: n, price: showPrice ? parseAmount(price) ?? null : null, checked: false };
+    setItems((l) => [it, ...l]);
+    void addShopItem(it);
     setName(""); setPrice(""); setDone(null);
     input.current?.focus();
   };
-  const toggle = (id: string) => setItems((l) => l.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)));
-  const remove = (id: string) => setItems((l) => l.filter((i) => i.id !== id));
+  const toggle = (id: string) => {
+    const cur = items.find((i) => i.id === id);
+    if (!cur) return;
+    setItems((l) => l.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)));
+    void setShopChecked(id, !cur.checked);
+  };
+  const remove = (id: string) => { setItems((l) => l.filter((i) => i.id !== id)); void removeShopItem(id); };
 
   const clearAll = async () => {
     const ok = await confirm({ title: "Limpar a lista?", body: "Todos os itens saem da lista. Isso não cria nenhum lançamento.", emoji: "🧹", tone: "warn", confirmLabel: "Limpar" });
-    if (ok) { setItems([]); setDone(null); }
+    if (ok) { setItems([]); setDone(null); void clearShopItems(); }
   };
 
   const complete = ready && todo.length === 0 && cart.length > 0;
@@ -61,6 +64,7 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
       const r = await saveTransaction({ kind: "expense", amount: value, category: "Mercado", description: `Compra do mercado (${source === "Vale" ? "vale" : "salário"})`, date: todayISO(), paid_by: null, emoji: "🛒" });
       if (!r.ok) return setMsg(r.error);
       setItems([]);
+      await clearShopItems();
       setTotal(""); setMsg(null);
       setDone({ value, source });
     });

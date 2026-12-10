@@ -7,6 +7,8 @@ import ScrollLock from "@/components/ScrollLock";
 import { CategoriesProvider } from "@/components/Categories";
 import Tour from "@/components/Tour";
 import Shell from "@/components/Shell";
+import Realtime from "@/components/Realtime";
+import { signOut } from "@/app/actions";
 
 export const dynamic = "force-dynamic";
 
@@ -17,13 +19,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   return (
     <ConfirmProvider>
       <ScrollLock />
+      <Realtime />
     <CategoriesProvider custom={custom}>
     <Shell>
       <header className="mb-5 flex items-center justify-between">
         <span className="md:hidden"><Logo /></span>
         <span className="hidden text-sm text-mute md:block">Olá, <b className="font-semibold text-ink">{me.name}</b></span>
         <span className="flex items-center gap-2">
-          <span className="rounded-full bg-blush px-3 py-1 text-xs font-bold text-[#14161c]"><span className="min-[380px]:hidden">exemplo</span><span className="hidden min-[380px]:inline">dados de exemplo</span></span>
+          <form action={signOut}><button className="btn-ghost px-3 py-1 text-sm !text-mute hover:!text-ink">Sair</button></form>
           <span className="md:hidden"><ThemeToggle compact /></span>
         </span>
       </header>
