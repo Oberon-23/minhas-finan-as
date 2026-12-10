@@ -4,17 +4,18 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { TourLink } from "./Tour";
-import { IconBill, IconHome, IconList, IconSave, IconTarget } from "./Icons";
+import { IconBill, IconCart, IconHome, IconList, IconSave, IconTarget } from "./Icons";
 
 const ITEMS = [
   { href: "/", label: "Resumo", Icon: IconHome },
-  { href: "/transacoes", label: "Lançamentos", Icon: IconList },
+  { href: "/transacoes", label: "Lançamentos", short: "Lançam.", Icon: IconList },
   { href: "/contas", label: "Contas", Icon: IconBill },
+  { href: "/lista", label: "Lista", Icon: IconCart },
   { href: "/guardar", label: "Guardar", Icon: IconSave },
-  { href: "/orcamento", label: "Orçamento", Icon: IconTarget },
+  { href: "/orcamento", label: "Orçamento", short: "Orçam.", Icon: IconTarget },
 ];
 
-const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/contas": "contas", "/guardar": "guardar", "/orcamento": "orcamento" };
+const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/contas": "contas", "/lista": "lista", "/guardar": "guardar", "/orcamento": "orcamento" };
 
 function useItems() {
   const path = usePathname();
@@ -33,9 +34,9 @@ function Bottom() {
   return (
     <>
       {useItems().map(({ Icon, go, ...i }) => (
-        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold ${i.active ? "text-ink" : "text-mute"}`}>
+        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold max-[400px]:text-[10px] ${i.active ? "text-ink" : "text-mute"}`}>
           <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
-          {i.label}
+          <span className="max-[400px]:hidden">{i.label}</span><span className="hidden max-[400px]:inline">{i.short ?? i.label}</span>
         </Link>
       ))}
     </>

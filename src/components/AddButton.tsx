@@ -8,7 +8,7 @@ import type { Profile } from "@/lib/types";
 export default function AddButton({ members, meId }: { members: Pick<Profile, "id" | "name">[]; meId: string }) {
   const [open, setOpen] = useState(false);
   const path = usePathname();
-  if (path === "/" || path.startsWith("/contas") || path.startsWith("/orcamento")) return null;
+  if (path === "/" || path.startsWith("/contas") || path.startsWith("/lista") || path.startsWith("/orcamento")) return null;
   return (
     <>
       <button
