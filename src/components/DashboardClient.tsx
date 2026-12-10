@@ -96,7 +96,7 @@ export default function DashboardClient({
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <section data-tour="hero" className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
-        <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
+        <p className={`display mt-1 whitespace-nowrap ${balance < 0 ? "text-[clamp(1.9rem,11.2vw,3.4rem)]" : "text-[clamp(2.2rem,13.5vw,3.4rem)]"} font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
           <p><span className="font-bold text-on-hero">Entrou </span><b className="text-base text-hero-pos">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
           <p>
