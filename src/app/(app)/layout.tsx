@@ -3,6 +3,7 @@ import Nav, { Logo } from "@/components/Nav";
 import AddButton from "@/components/AddButton";
 import ThemeToggle from "@/components/ThemeToggle";
 import { ConfirmProvider } from "@/components/Confirm";
+import ScrollLock from "@/components/ScrollLock";
 import { CategoriesProvider } from "@/components/Categories";
 import Tour from "@/components/Tour";
 import Shell from "@/components/Shell";
@@ -15,6 +16,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const custom = (cats ?? []).map((c) => ({ name: c.name as string, emoji: c.emoji as string }));
   return (
     <ConfirmProvider>
+      <ScrollLock />
     <CategoriesProvider custom={custom}>
     <Shell>
       <header className="mb-5 flex items-center justify-between">
