@@ -1,4 +1,4 @@
-import { getContext } from "@/lib/data";
+import { getContext, readFixed } from "@/lib/data";
 import { monthKey, shiftMonth } from "@/lib/format";
 import GoalsClient from "@/components/GoalsClient";
 import type { GoalView } from "@/lib/types";
@@ -14,8 +14,8 @@ export default async function Guardar() {
   const { data: txs } = await sb.from("transactions").select("kind,amount,date").gte("date", from);
   const net = new Map<string, number>();
   (txs ?? []).forEach((t) => { const k = String(t.date).slice(0, 7); net.set(k, (net.get(k) ?? 0) + (t.kind === "income" ? 1 : -1) * Number(t.amount)); });
-  const { data: fx } = await sb.from("fixed_income").select("amount");
-  const fixedTotal = (fx ?? []).reduce((a: number, r: { amount: number | string }) => a + Number(r.amount), 0);
+  const fx = await readFixed();
+  const fixedTotal = fx.salary + fx.benefit;
   net.forEach((v, k) => net.set(k, v + fixedTotal));
   const leftover = net.size ? [...net.values()].reduce((a, b) => a + b, 0) / net.size : 0;
   const views: GoalView[] = (goals ?? []).map((g) => {

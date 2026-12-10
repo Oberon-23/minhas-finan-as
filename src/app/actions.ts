@@ -1,6 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getContext } from "@/lib/data";
+import { cookies } from "next/headers";
+import { FIXED_COOKIE, getContext, readFixed } from "@/lib/data";
 import { DEFAULT_BILLS, EXPENSE_CATEGORIES, INCOME_CATEGORIES } from "@/lib/categories";
 import { capFirst, monthRange, todayISO } from "@/lib/format";
 
@@ -173,9 +174,10 @@ export async function saveBudget(category: string, limit: number): Promise<Resul
 export async function saveFixedIncome(kind: "salary" | "benefit", amount: number): Promise<Result> {
   if (kind !== "salary" && kind !== "benefit") return fail("Tipo inválido.");
   if (!(amount >= 0) || amount > 10_000_000) return fail("Informe um valor válido.");
-  const { sb, householdId } = await getContext();
-  const { error } = await sb.from("fixed_income").upsert({ household_id: householdId, kind, amount: Math.round(amount * 100) / 100 }, { onConflict: "household_id,kind" });
-  return error ? fail("Não foi possível salvar.") : done();
+  const cur = await readFixed();
+  const next = { ...cur, [kind]: Math.round(amount * 100) / 100 };
+  (await cookies()).set(FIXED_COOKIE, encodeURIComponent(JSON.stringify(next)), { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
+  return done();
 }
 
 export async function saveCategory(name: string, emoji: string): Promise<Result> {
