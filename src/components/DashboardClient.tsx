@@ -97,9 +97,9 @@ export default function DashboardClient({
         <p className="text-sm text-on-hero-mute">Sobrou em {monthName}</p>
         <p className={`display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none md:text-7xl ${balance < 0 ? "text-neg" : "text-hero-accent"}`}>{brl(balance)}</p>
         <div className="mt-5 flex flex-wrap gap-x-8 gap-y-2 text-sm">
-          <p><span className="text-on-hero-mute">Entrou </span><b className="text-base text-hero-pos">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
+          <p><span className="font-bold text-on-hero">Entrou </span><b className="text-base text-hero-pos">{brl(income)}</b>{benefit > 0 && <span className="ml-2 text-xs text-on-hero-mute">com VA/VR {brl(benefit)}</span>}</p>
           <p>
-            <span className="text-on-hero-mute">Saiu </span><b className="text-base text-hero-neg">{brl(expense)}</b>
+            <span className="font-bold text-on-hero">Saiu </span><b className="text-base text-hero-neg">{brl(expense)}</b>
             {delta !== null && (
               <span className={`ml-2 rounded-full px-2 py-0.5 text-xs font-semibold ${delta > 0 ? "bg-neg/15 text-neg" : "bg-hero-chip text-on-hero"}`}>
                 {delta > 0 ? "+" : "−"}{Math.abs(Math.round(delta))}% sobre o mês anterior
