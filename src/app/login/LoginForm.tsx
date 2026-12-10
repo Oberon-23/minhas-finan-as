@@ -14,14 +14,22 @@ const traduz = (m: string) => {
   return "Não foi possível concluir. Tente de novo.";
 };
 
-export default function LoginForm({ perfilFaltando }: { perfilFaltando: boolean }) {
+export default function LoginForm({ perfilFaltando, linkInvalido }: { perfilFaltando: boolean; linkInvalido: boolean }) {
   const router = useRouter();
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [pass, setPass] = useState("");
-  const [msg, setMsg] = useState<string | null>(perfilFaltando ? "Sua conta ainda não está liberada para este app." : null);
+  const [msg, setMsg] = useState<string | null>(perfilFaltando ? "Sua conta ainda não está liberada para este app." : linkInvalido ? "O link de confirmação venceu ou já foi usado. Entre com e-mail e senha ou peça um novo." : null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+
+  async function resend() {
+    setMsg(null); setBusy(true);
+    const { error } = await createClient().auth.resend({ type: "signup", email: email.trim(), options: { emailRedirectTo: `${location.origin}/auth/callback` } });
+    setBusy(false);
+    if (error) setMsg(traduz(error.message)); else setInfo("E-mail reenviado. Pode levar alguns minutos.");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -34,11 +42,12 @@ export default function LoginForm({ perfilFaltando }: { perfilFaltando: boolean 
       router.refresh();
       return;
     }
-    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass });
+    const { data, error } = await sb.auth.signUp({ email: email.trim(), password: pass, options: { emailRedirectTo: `${location.origin}/auth/callback` } });
     setBusy(false);
     if (error) return setMsg(traduz(error.message));
     if (data.session) { router.replace("/"); router.refresh(); return; }
-    setInfo("Conta criada. Confirme o e-mail pelo link que enviamos e depois entre.");
+    setInfo(`Enviamos um e-mail de confirmação para ${email.trim()}. Abra o link (olhe o spam se não chegar) e depois entre.`);
+    setSent(true);
     setMode("in");
   }
 
@@ -63,6 +72,7 @@ export default function LoginForm({ perfilFaltando }: { perfilFaltando: boolean 
       {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn" role="alert">{msg}</p>}
       {info && <p className="rounded-lg bg-pos/15 p-2 text-sm text-ink" role="status">{info}</p>}
       <button className="btn w-full py-3" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : "Criar conta"}</button>
+      {(sent || (msg ?? "").includes("Confirme o e-mail")) && email && <button type="button" className="btn-ghost justify-self-center text-sm" disabled={busy} onClick={resend}>Reenviar e-mail de confirmação</button>}
       {mode === "up" && <p className="text-center text-xs text-mute">Só e-mails liberados pelo casal conseguem criar conta.</p>}
     </form>
   );

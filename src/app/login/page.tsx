@@ -11,7 +11,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         <h1 className="display mt-3 text-3xl font-extrabold">Contas Casal</h1>
         <p className="mt-1 text-sm text-mute">As contas de vocês dois, em um só lugar.</p>
       </div>
-      <LoginForm perfilFaltando={erro === "perfil"} />
+      <LoginForm perfilFaltando={erro === "perfil"} linkInvalido={erro === "link"} />
     </main>
   );
 }
