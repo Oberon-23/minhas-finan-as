@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { Bars, Pie, type MonthPoint, type PieSlice } from "./Charts";
 import PendingBills from "./PendingBills";
@@ -107,6 +108,11 @@ export default function DashboardClient({
             )}
           </p>
         </div>
+        {income === 0 && (
+          <p className="mt-4 rounded-2xl bg-hero-chip px-4 py-3 text-sm">
+            <span aria-hidden>💡 </span>Ainda não entrou nada neste mês, por isso o saldo aparece negativo. Informe o salário e o VA/VR em <Link href="/transacoes" className="font-semibold underline underline-offset-2">Lançamentos</Link> para ele ficar certo.
+          </p>
+        )}
       </section>
 
       <div className="@container"><div className="grid gap-5 @2xl:grid-cols-2 @5xl:grid-cols-3">

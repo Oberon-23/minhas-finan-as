@@ -2,19 +2,19 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-const KEY = "cc-tour-v1";
+const KEY = "cc-tour-v2";
 export const START_TOUR = "cc-start-tour";
 
 type Step = { emoji: string; title: string; body: string; tip?: string; target?: string; href: string };
 
 const STEPS: Step[] = [
   { emoji: "👋", title: "Bem-vindos ao Contas Casal", body: "Aqui vocês acompanham o dinheiro da casa juntos. Este passeio leva cerca de 1 minuto e mostra onde fica cada coisa.", href: "/" },
-  { emoji: "📊", title: "Seu mês num relance", body: "Veja quanto sobrou, quanto entrou (em verde) e quanto saiu (em vermelho). Tudo é do casal: o salário e o VA/VR entram somados.", target: "hero", href: "/" },
+  { emoji: "📊", title: "Seu mês num relance", body: "Veja quanto sobrou, quanto entrou (em verde) e quanto saiu (em vermelho). Tudo é do casal: o salário e o VA/VR entram somados. Se nada tiver entrado, um aviso explica por que o saldo fica negativo.", target: "hero", href: "/" },
   { emoji: "🔔", title: "Contas a pagar", body: "As próximas contas ficam logo no Resumo, com o valor total em aberto. Ative um lembrete ou leve os vencimentos para a agenda.", tip: "Contas atrasadas aparecem em vermelho.", target: "contas-pagar", href: "/" },
   { emoji: "🧭", title: "Para onde foi", body: "Os gastos do mês por categoria, do maior para o menor, com a porcentagem de cada uma.", target: "para-onde", href: "/" },
   { emoji: "📈", title: "Últimos 6 meses", body: "Gastos e renda mês a mês, com a média e o mês mais caro logo abaixo.", tip: "Toque em um mês para abrir os números dele.", target: "grafico", href: "/" },
   { emoji: "🥧", title: "Maiores gastos", body: "Os maiores lançamentos do mês em gráfico de pizza.", tip: "Toque numa fatia para destacá-la.", target: "pizza", href: "/" },
-  { emoji: "💼", title: "Renda fixa do mês", body: "Informe o salário do casal e o VA/VR. Dá para digitar a conta, como 3982 + 4414, e o total sai pronto. O valor já entra no Resumo.", target: "renda-fixa", href: "/transacoes" },
+  { emoji: "💼", title: "Renda fixa do mês", body: "Informe o salário do casal e o VA/VR. Dá para digitar a conta, como 3982 + 4414, e o total sai pronto. Use “Limpar” para zerar um valor salvo. Tudo já entra no Resumo.", target: "renda-fixa", href: "/transacoes" },
   { emoji: "🧾", title: "Lançamentos", body: "Todo o histórico, dia a dia. Filtre por despesas ou receitas e toque num lançamento para editar ou excluir.", target: "filtros", href: "/transacoes" },
   { emoji: "➕", title: "Lançar", body: "Registre uma despesa ou receita em segundos. Dá para digitar algo como “mercado 85,90 ontem” e o app preenche os campos.", tip: "Escolha um emoji e marque quem pagou, ou Casal.", target: "lancar", href: "/transacoes" },
   { emoji: "📅", title: "Contas do mês", body: "Veja o que já foi pago, o que falta e o que venceu. Contas atrasadas ficam em vermelho, no topo.", target: "contas-hero", href: "/contas" },
