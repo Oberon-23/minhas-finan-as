@@ -52,6 +52,12 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
     if (window.matchMedia("(max-width: 767px)").matches) setTimeout(() => panel.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
   };
 
+  const outByDay = new Map<number, number>();
+  byDay.forEach((v, d) => outByDay.set(d, v.tx.filter((t) => t.kind === "expense").reduce((a, t) => a + t.amount, 0)));
+  const maxOut = Math.max(0, ...outByDay.values());
+  const topDay = maxOut > 0 ? [...outByDay.entries()].find(([, v]) => v === maxOut)?.[0] : undefined;
+  const todayNum = today.startsWith(month) ? Number(today.slice(8)) : null;
+
   const cells: (number | null)[] = [...Array(offset).fill(null), ...Array.from({ length: days }, (_, i) => i + 1)];
 
   return (
@@ -66,12 +72,15 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
           ))}
           <p className="col-span-3 mt-1 border-t border-hero-line pt-2 text-xs text-on-hero-mute">
             {txs.length} {txs.length === 1 ? "lançamento" : "lançamentos"} · {paidBills} de {bills.length} contas pagas{saved > 0 ? ` · ${brl(saved)} guardados` : ""}
+            {topDay ? (
+              <button type="button" onClick={() => pick(topDay)} className="mt-1 block text-left underline-offset-2 hover:underline">Dia mais caro: {topDay}/{String(m).padStart(2, "0")} · {brl(maxOut)}</button>
+            ) : null}
           </p>
         </section>
 
         <section data-tour="cal-grade" className="card p-3 md:p-4">
           <div className="grid grid-cols-7 gap-1 pb-1 text-center text-xs font-semibold text-mute" aria-hidden>
-            {WEEK.map((d, i) => <span key={i}>{d}</span>)}
+            {WEEK.map((d, i) => <span key={i} className={i === 0 || i === 6 ? "opacity-60" : ""}>{d}</span>)}
           </div>
           <div className="grid grid-cols-7 gap-1" role="grid" aria-label="Dias do mês">
             {cells.map((d, i) => {
@@ -84,6 +93,8 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
               const hasBill = !!info?.bills.length;
               const hasDep = !!info?.deps.length;
               const late = info?.bills.some((b) => !b.paid) && iso(d) < today;
+              const out = outByDay.get(d) ?? 0;
+              const heat = maxOut > 0 && out > 0 ? Math.round(8 + (out / maxOut) * 24) : 0;
               const net = info ? info.tx.reduce((s, t) => s + (t.kind === "income" ? t.amount : -t.amount), 0) : 0;
               return (
                 <button
@@ -93,6 +104,7 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
                   aria-selected={isSel}
                   aria-label={`${d} de ${new Intl.DateTimeFormat("pt-BR", { month: "long" }).format(new Date(y, m - 1, d))}${info ? `, ${info.tx.length + info.bills.length + info.deps.length} movimentações` : ""}`}
                   onClick={() => pick(d)}
+                  style={!isSel && heat ? { backgroundColor: `color-mix(in srgb, var(--color-neg) ${heat}%, transparent)` } : undefined}
                   className={`flex aspect-square min-w-0 flex-col items-center justify-start gap-0.5 rounded-xl border p-1 text-sm font-semibold transition md:aspect-[1/0.9] ${isSel ? "border-ink bg-ink text-surface" : isToday ? "border-cobalt/60 bg-surface hover:bg-wash" : "border-transparent hover:bg-wash"}`}
                 >
                   <span className={`grid h-6 w-6 place-items-center rounded-full text-[13px] ${isToday && !isSel ? "bg-cobalt text-white" : ""}`}>{d}</span>
@@ -112,12 +124,20 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
             <li className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-neg" />Despesa</li>
             <li className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-sun" />Conta vence</li>
             <li className="flex items-center gap-1.5"><i className="h-2 w-2 rounded-full bg-cobalt" />Guardado</li>
+            <li className="flex items-center gap-1.5"><i className="h-2 w-4 rounded-full bg-neg/25" />Quanto mais forte, mais gasto</li>
           </ul>
         </section>
       </div>
 
       <section ref={panel} data-tour="cal-dia" className="card scroll-mt-4 p-4 md:sticky md:top-4" aria-live="polite">
-        <h2 className="display text-xl font-bold">{dayLabel(iso(sel)).replace(".", "")}</h2>
+        <div className="flex items-start justify-between gap-2">
+          <h2 className="display text-xl font-bold">{dayLabel(iso(sel)).replace(".", "")}</h2>
+          <div className="flex shrink-0 items-center gap-1">
+            {todayNum !== null && sel !== todayNum && <button type="button" onClick={() => setSel(todayNum)} className="btn-ghost rounded-full px-3 py-1 text-xs font-semibold">Hoje</button>}
+            <button type="button" aria-label="Dia anterior" disabled={sel <= 1} onClick={() => setSel(sel - 1)} className="btn-ghost grid h-8 w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">‹</button>
+            <button type="button" aria-label="Próximo dia" disabled={sel >= days} onClick={() => setSel(sel + 1)} className="btn-ghost grid h-8 w-8 place-items-center rounded-full border border-line !bg-surface text-lg leading-none !text-ink hover:!bg-wash disabled:opacity-40">›</button>
+          </div>
+        </div>
         <p className="text-sm text-mute">
           {iso(sel) === today ? "Hoje" : WEEK_LONG[selDate.getDay()]}
           {!empty && (dayIn > 0 || dayOut > 0) ? <> · {dayIn > 0 && <b className="text-pos">+{brl(dayIn)}</b>}{dayIn > 0 && dayOut > 0 && " "}{dayOut > 0 && <b className="text-neg">−{brl(dayOut)}</b>}</> : null}
