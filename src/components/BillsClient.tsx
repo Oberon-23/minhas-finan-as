@@ -30,7 +30,6 @@ export default function BillsClient({
   const [editing, setEditing] = useState<Partial<Bill> | null>(null);
   const [paying, setPaying] = useState<string | null>(null);
   const [payAmount, setPayAmount] = useState("");
-  const [payer, setPayer] = useState(meId);
   const [msg, setMsg] = useState<string | null>(null);
   const [pending, start] = useTransition();
   const today = todayISO();
@@ -76,9 +75,6 @@ export default function BillsClient({
           {paying === bill.id ? (
             <div className="mt-3 grid gap-2 rounded-xl bg-wash p-3">
               <MoneyInput className="input" placeholder="Valor pago" value={payAmount} onChange={setPayAmount} autoFocus />
-              <select className="input" value={payer} onChange={(e) => setPayer(e.target.value)}>
-                {members.map((m) => <option key={m.id} value={m.id}>Pago por {m.name}</option>)}
-              </select>
               <div className="flex gap-2">
                 <button className="btn-ghost" onClick={() => setPaying(null)}>Cancelar</button>
                 <button
@@ -87,7 +83,7 @@ export default function BillsClient({
                   onClick={() => {
                     const v = parseAmount(payAmount);
                     if (!v) return setMsg("Informe o valor pago.");
-                    run(() => payBill(bill.id, month, v, payer), () => setPaying(null));
+                    run(() => payBill(bill.id, month, v, null), () => setPaying(null));
                   }}
                 >
                   Confirmar pagamento
@@ -97,7 +93,7 @@ export default function BillsClient({
           ) : (
             <div className="-ml-3 mt-2 flex gap-1">
               {applies && !paid && (
-                <button className="btn-ghost ml-3 !bg-pos/20 text-sm font-semibold !text-ink hover:!bg-pos/40" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
+                <button className="btn-ghost ml-3 !bg-pos/20 text-sm font-semibold !text-ink hover:!bg-pos/40" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); }}>
                   Marcar como paga
                 </button>
               )}
