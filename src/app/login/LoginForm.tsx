@@ -28,6 +28,7 @@ export default function LoginForm({ perfilFaltando, linkInvalido }: { perfilFalt
   const [pass, setPass] = useState("");
   const [pass2, setPass2] = useState("");
   const [show, setShow] = useState(false);
+  const [keep, setKeep] = useState(true);
   const [msg, setMsg] = useState<string | null>(perfilFaltando ? "Sua conta ainda não está liberada para este app." : linkInvalido ? "O link de confirmação venceu ou já foi usado. Entre com e-mail e senha ou peça um novo." : null);
   const [info, setInfo] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -47,6 +48,7 @@ export default function LoginForm({ perfilFaltando, linkInvalido }: { perfilFalt
       if (!rules(pass).every((r) => r.ok)) { setBusy(false); return setMsg("Escolha uma senha forte: cumpra todos os itens da lista."); }
       if (pass !== pass2) { setBusy(false); return setMsg("As senhas não são iguais."); }
     }
+    document.cookie = `cc-keep=${keep ? "1" : "0"}; path=/; max-age=31536000; samesite=lax`;
     const sb = createClient();
     if (mode === "in") {
       const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password: pass });
@@ -101,6 +103,10 @@ export default function LoginForm({ perfilFaltando, linkInvalido }: { perfilFalt
           </div>
         </>
       )}
+      <label className="flex cursor-pointer items-center gap-2.5 text-sm font-medium">
+        <input type="checkbox" className="h-5 w-5 accent-[var(--color-ink)]" checked={keep} onChange={(e) => setKeep(e.target.checked)} />
+        Manter conectado neste aparelho
+      </label>
       {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn" role="alert">{msg}</p>}
       {info && <p className="rounded-lg bg-pos/15 p-2 text-sm text-ink" role="status">{info}</p>}
       <button className="btn w-full py-3" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : "Criar conta"}</button>
