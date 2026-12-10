@@ -64,10 +64,12 @@ export default function Tour() {
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
-  const [rect, setRect] = useState<Rect | null>(null);
+  const [rectS, setRectS] = useState<{ r: Rect; step: number } | null>(null);
+  const [scrolling, setScrolling] = useState(false);
+  const [glide, setGlide] = useState(false);
+  const prevHref = useRef<string | null>(null);
   const [pos, setPos] = useState<Pos | null>(null);
   const [view, setView] = useState<Rect | null>(null);
-  const scrolledFor = useRef(-1);
   const card = useRef<HTMLDivElement>(null);
   const targetEl = useRef<HTMLElement | null>(null);
   const step = STEPS[i];
@@ -91,12 +93,13 @@ export default function Tour() {
   // vai para a tela do passo
   useEffect(() => { if (open && path !== step.href) router.push(step.href, { scroll: false }); }, [open, i]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // procura o alvo (a tela pode demorar a abrir), rola até ele e acompanha rolagem/redimensionamento
+  // procura o alvo (a tela pode demorar a abrir), rola suavemente até ele e acompanha rolagem/redimensionamento
   useEffect(() => {
     if (!open) return;
     targetEl.current = null;
-    setRect(null);
-    setView(null);
+    const pageChanged = prevHref.current !== null && prevHref.current !== step.href;
+    prevHref.current = step.href;
+    if (pageChanged || !step.target) { setRectS(null); setView(null); }
     if (!step.target) return;
     let tries = 0;
     const find = setInterval(() => {
@@ -104,37 +107,38 @@ export default function Tour() {
       if (el && !el.closest("[data-tour-skip]")) {
         clearInterval(find);
         targetEl.current = el;
-        el.scrollIntoView({ block: "center", behavior: "instant" as ScrollBehavior });
-        requestAnimationFrame(() => setRect(rectOf(el)));
+        const r = el.getBoundingClientRect();
+        const vh = window.innerHeight;
+        const cardH = card.current?.offsetHeight ?? 260;
+        const th = Math.min(r.height, vh - cardH - GAP - 2 * MARGIN);
+        const want = th + GAP + cardH + 2 * MARGIN <= vh ? (vh - (th + GAP + cardH)) / 2 : MARGIN + 4;
+        if (!isFixed(el) && Math.abs(r.top - want) > 4) window.scrollTo({ top: window.scrollY + r.top - want, behavior: "smooth" });
+        setRectS({ r: rectOf(el), step: i });
       } else if (++tries > 25) clearInterval(find);
     }, 120);
-    const update = () => { const el = targetEl.current; if (el && el.isConnected) setRect(rectOf(el)); };
+    let t: ReturnType<typeof setTimeout>;
+    const update = () => { const el = targetEl.current; if (el && el.isConnected) setRectS({ r: rectOf(el), step: i }); };
+    const onScroll = () => { setScrolling(true); clearTimeout(t); t = setTimeout(() => setScrolling(false), 160); update(); };
     window.addEventListener("resize", update);
-    window.addEventListener("scroll", update, true);
-    return () => { clearInterval(find); window.removeEventListener("resize", update); window.removeEventListener("scroll", update, true); };
-  }, [open, i, step.target]);
+    window.addEventListener("scroll", onScroll, true);
+    return () => { clearInterval(find); clearTimeout(t); window.removeEventListener("resize", update); window.removeEventListener("scroll", onScroll, true); };
+  }, [open, i, step.target, step.href]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useLayoutEffect(() => {
     if (!open || !card.current) return;
     const { offsetWidth: w, offsetHeight: h } = card.current;
     const vh = window.innerHeight;
-    let shown = rect;
-    if (rect) {
-      const avail = vh - h - GAP - 2 * MARGIN; // altura máxima do destaque para o cartão caber embaixo
-      const shownH = Math.min(rect.height, Math.max(avail, 60));
-      // sobe o alvo para o topo da tela, abrindo espaço para o cartão embaixo (uma vez por passo)
-      if (rect.top + shownH + GAP + h > vh - MARGIN && rect.top > MARGIN + 2 && scrolledFor.current !== i && !isFixed(targetEl.current)) {
-        scrolledFor.current = i;
-        window.scrollBy({ top: rect.top - MARGIN, behavior: "instant" as ScrollBehavior });
-        const el = targetEl.current;
-        requestAnimationFrame(() => { if (el && el.isConnected) setRect(rectOf(el)); });
-        return;
-      }
-      shown = { ...rect, height: shownH };
-    }
+    if (!step.target) { setView(null); setPos(place(null, w, h)); return; }
+    // espera o alvo deste passo: até lá, mantém o destaque e o cartão onde estão
+    if (!rectS || rectS.step !== i) return;
+    const rect = rectS.r;
+    const shownH = Math.min(rect.height, Math.max(vh - h - GAP - 2 * MARGIN, 60));
+    const shown = { ...rect, height: shownH };
     setView(shown);
     setPos(place(shown, w, h));
-  }, [open, i, rect]);
+  }, [open, i, rectS, step.target]);
+
+  useEffect(() => { if (pos && !glide) { const t = setTimeout(() => setGlide(true), 80); return () => clearTimeout(t); } }, [pos, glide]);
 
   useEffect(() => {
     if (!open) return;
@@ -152,22 +156,20 @@ export default function Tour() {
 
   return (
     <div className="fixed inset-0 z-[90]" role="dialog" aria-modal="true" aria-label="Tour do app">
-      {view ? (
-        <div
-          aria-hidden
-          className="tour-ring pointer-events-none absolute rounded-2xl ring-2 ring-blush transition-all duration-500 ease-out"
-          style={{ top: view.top - 6, left: view.left - 6, width: view.width + 12, height: view.height + 12, boxShadow: "0 0 0 9999px rgba(20,16,10,.62)" }}
-        />
-      ) : (
-        <div aria-hidden className="absolute inset-0 bg-[rgba(20,16,10,.62)] transition-opacity" />
-      )}
+      <div
+        aria-hidden
+        className={`pointer-events-none absolute rounded-2xl ${view ? "tour-ring ring-2 ring-blush" : ""} ${scrolling ? "" : "transition-[top,left,width,height] duration-500 ease-out"}`}
+        style={view
+          ? { top: view.top - 6, left: view.left - 6, width: view.width + 12, height: view.height + 12, boxShadow: "0 0 0 9999px rgba(20,16,10,.62)" }
+          : { top: "50%", left: "50%", width: 0, height: 0, boxShadow: "0 0 0 9999px rgba(20,16,10,.62)" }}
+      />
 
       <div
         ref={card}
-        key={i}
-        className="tour-card absolute w-[min(calc(100vw-1.5rem),22rem)] rounded-3xl bg-surface p-5 text-ink shadow-2xl"
+        className={`tour-card absolute w-[min(calc(100vw-1.5rem),22rem)] rounded-3xl bg-surface p-5 text-ink shadow-2xl ${glide && !scrolling ? "transition-[top,left] duration-500 ease-out" : ""}`}
         style={pos ? { top: pos.top, left: pos.left } : { visibility: "hidden", top: 0, left: 0 }}
       >
+        <div key={i} className="tour-swap">
         <div className="mb-1 flex items-center justify-between text-xs font-semibold text-mute">
           <span>Passo {i + 1} de {STEPS.length}</span>
           {!last && <button className="rounded-md px-1 py-0.5 hover:text-ink" onClick={finish}>Pular</button>}
@@ -183,6 +185,7 @@ export default function Tour() {
             {step.tip}
           </p>
         )}
+        </div>
         <div className="mt-4 h-1.5 overflow-hidden rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="mt-4 flex gap-2">
           {i > 0 && <button className="btn-ghost" onClick={() => setI(i - 1)}>Voltar</button>}

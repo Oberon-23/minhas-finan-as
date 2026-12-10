@@ -86,12 +86,14 @@ option { background: var(--color-surface); }
 
 /* Tour: cartão entra deslizando, emoji dá um pulinho e o destaque pulsa de leve */
 .tour-card { animation: tour-in .35s cubic-bezier(.2,.8,.2,1) both; }
+.tour-swap { animation: tour-swap .4s cubic-bezier(.2,.8,.2,1) both; }
 .tour-emoji { animation: tour-pop .5s cubic-bezier(.3,1.6,.5,1) .1s both; }
 .tour-ring { animation: tour-pulse 2s ease-in-out infinite; }
+@keyframes tour-swap { from { opacity: 0; transform: translateY(6px); } }
 @keyframes tour-in { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 @keyframes tour-pop { from { transform: scale(.5) rotate(-12deg); } }
 @keyframes tour-pulse { 50% { outline: 4px solid rgba(246,195,205,.35); outline-offset: 2px; } }
-@media (prefers-reduced-motion: reduce) { .tour-card, .tour-emoji, .tour-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .tour-card, .tour-swap, .tour-emoji, .tour-ring { animation: none; } }
 
 /* Hover (só em aparelhos com mouse) */
 @media (hover: hover) {
