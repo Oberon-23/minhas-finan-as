@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Fragment, Suspense, useEffect, useState } from "react";
 import ThemeToggle from "./ThemeToggle";
 import { TourLink } from "./Tour";
 import { IconBill, IconCart, IconHome, IconList, IconSave, IconTarget } from "./Icons";
@@ -10,9 +10,9 @@ const ITEMS = [
   { href: "/", label: "Resumo", Icon: IconHome },
   { href: "/transacoes", label: "Lançamentos", short: "Lançam.", Icon: IconList },
   { href: "/contas", label: "Contas", Icon: IconBill },
-  { href: "/lista", label: "Lista", Icon: IconCart },
   { href: "/guardar", label: "Guardar", Icon: IconSave },
   { href: "/orcamento", label: "Orçamento", short: "Orçam.", Icon: IconTarget },
+  { href: "/lista", label: "Lista", Icon: IconCart },
 ];
 
 const SLUG: Record<string, string> = { "/": "resumo", "/transacoes": "lancamentos", "/contas": "contas", "/lista": "lista", "/guardar": "guardar", "/orcamento": "orcamento" };
@@ -34,10 +34,13 @@ function Bottom() {
   return (
     <>
       {useItems().map(({ Icon, go, ...i }) => (
-        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold max-[400px]:text-[10px] ${i.active ? "text-ink" : "text-mute"}`}>
+        <Fragment key={i.href}>
+        {i.href === "/lista" && <span aria-hidden className="mx-1 my-2 block w-px self-stretch bg-line" />}
+        <Link href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-semibold max-[400px]:text-[10px] ${i.active ? "text-ink" : "text-mute"}`}>
           <span className={`grid h-8 w-12 place-items-center rounded-full transition ${i.active ? "bg-blush text-[#14161c]" : ""}`}><Icon /></span>
           <span className="max-[400px]:hidden">{i.label}</span><span className="hidden max-[400px]:inline">{i.short ?? i.label}</span>
         </Link>
+        </Fragment>
       ))}
     </>
   );
@@ -47,10 +50,13 @@ function Side() {
   return (
     <>
       {useItems().map(({ Icon, go, ...i }) => (
-        <Link key={i.href} href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
+        <Fragment key={i.href}>
+        {i.href === "/lista" && <hr aria-hidden className="mx-3 my-2 border-line" />}
+        <Link href={i.to} onClick={go} data-tour={SLUG[i.href]} aria-current={i.active ? "page" : undefined} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 font-semibold transition ${i.active ? "bg-ink text-surface" : "text-mute hover:bg-wash hover:text-ink"}`}>
           <Icon />
           {i.label}
         </Link>
+        </Fragment>
       ))}
     </>
   );
