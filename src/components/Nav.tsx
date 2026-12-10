@@ -9,10 +9,10 @@ import { IconBill, IconCalendar, IconCart, IconHome, IconList, IconSave, IconTar
 const ITEMS = [
   { href: "/", label: "Resumo", Icon: IconHome },
   { href: "/transacoes", label: "Lançamentos", short: "Lançam.", Icon: IconList },
-  { href: "/calendario", label: "Calendário", short: "Calend.", Icon: IconCalendar },
   { href: "/contas", label: "Contas", Icon: IconBill },
   { href: "/guardar", label: "Guardar", Icon: IconSave },
   { href: "/orcamento", label: "Orçamento", short: "Orçam.", Icon: IconTarget },
+  { href: "/calendario", label: "Calendário", short: "Calend.", Icon: IconCalendar },
   { href: "/lista", label: "Lista", Icon: IconCart },
 ];
 
