@@ -44,8 +44,8 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
               <div className="mt-2 grid gap-2">
                 <div className="flex gap-2">
                   <input className="input min-w-0 flex-1" placeholder="3982 + 4414" value={val} onChange={(e) => setVal(e.target.value)} autoFocus aria-label={r.title} autoComplete="off" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(r.kind); } }} />
-                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-bold" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
-                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-3 text-sm font-semibold !text-neg" disabled={val === ""} onClick={() => setVal("")}>Limpar</button>
+                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-bold hover:!bg-line" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
+                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-3 text-sm font-semibold !text-neg hover:!bg-neg/15" disabled={val === ""} onClick={() => setVal("")}>Limpar</button>
                 </div>
                 <p className="text-sm text-mute">
                   {val.trim() === "" ? "Some os valores dos dois com +. Salvar vazio zera o valor." : total === null ? "Continue digitando…" : <>Total: <b className="text-ink">{brl(total)}</b></>}

@@ -35,7 +35,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             {opts.body && <p className="mt-1.5 text-sm text-mute">{opts.body}</p>}
             <div className="mt-5 grid grid-cols-2 gap-2">
               <button ref={cancelRef} className="btn-ghost justify-center" onClick={() => close(false)}>Cancelar</button>
-              <button className={`btn justify-center ${opts.tone === "warn" ? "!bg-sun !text-[#14161c]" : "!bg-neg !text-white"}`} onClick={() => close(true)}>{opts.confirmLabel ?? "Excluir"}</button>
+              <button className={`btn justify-center ${opts.tone === "warn" ? "!bg-sun !text-[#14161c] hover:!brightness-90" : "!bg-neg !text-white hover:!brightness-90"}`} onClick={() => close(true)}>{opts.confirmLabel ?? "Excluir"}</button>
             </div>
           </div>
         </div>

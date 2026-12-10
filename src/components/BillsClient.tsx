@@ -97,12 +97,12 @@ export default function BillsClient({
           ) : (
             <div className="-ml-3 mt-2 flex gap-1">
               {applies && !paid && (
-                <button className="btn-ghost ml-3 !bg-pos/20 text-sm font-semibold !text-ink" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
+                <button className="btn-ghost ml-3 !bg-pos/20 text-sm font-semibold !text-ink hover:!bg-pos/40" onClick={() => { setPaying(bill.id); setPayAmount(moneyFromNumber(bill.amount)); setPayer(meId); }}>
                   Marcar como paga
                 </button>
               )}
               {applies && paid && (
-                <button className="btn-ghost ml-3 !bg-sun-soft text-sm font-semibold !text-sun-ink" disabled={pending} onClick={async () => (await confirm({ title: "Desfazer o pagamento?", body: "O lançamento criado por esse pagamento também será excluído.", confirmLabel: "Desfazer", emoji: "↩️", tone: "warn" })) && run(() => unpayBill(bill.id, month))}>
+                <button className="btn-ghost ml-3 !bg-sun-soft text-sm font-semibold !text-sun-ink hover:!bg-sun/60" disabled={pending} onClick={async () => (await confirm({ title: "Desfazer o pagamento?", body: "O lançamento criado por esse pagamento também será excluído.", confirmLabel: "Desfazer", emoji: "↩️", tone: "warn" })) && run(() => unpayBill(bill.id, month))}>
                   Desfazer
                 </button>
               )}
