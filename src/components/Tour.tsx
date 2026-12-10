@@ -25,7 +25,7 @@ const STEPS: Step[] = [
   { emoji: "🗓️", title: "Calendário", body: "O mês inteiro de uma vez. Os pontinhos mostram o que aconteceu em cada dia: receita, despesa, conta que vence e dinheiro guardado. Quanto mais forte o fundo vermelho, mais se gastou naquele dia.", tip: "No topo, o resumo do mês e o dia mais caro. Toque nele para ir até lá.", target: "cal-grade", href: "/calendario" },
   { emoji: "👆", title: "Movimentação do dia", body: "Toque em um dia para ver tudo o que aconteceu nele: lançamentos, contas que vencem e o que foi guardado. Toque em um lançamento para editar ou apagar, e use \"Lançar neste dia\" para adicionar. As setas passam de um dia ao outro e \"Hoje\" volta.", target: "cal-dia", href: "/calendario" },
   { emoji: "🛒", title: "Lista de compras", body: "Anote o que falta comprar e marque cada item no mercado. A lista fica guardada no seu aparelho.", tip: "Preço estimado é opcional.", target: "lista-add", href: "/lista" },
-  { emoji: "🧾", title: "Finalizar a compra", body: "Ao terminar, toque em “Finalizar compra” e informe o total da nota. Ele vira uma despesa de Mercado em Lançamentos, e os itens do carrinho saem da lista.", href: "/lista" },
+  { emoji: "🧾", title: "Finalizar a compra", body: "Use o X para tirar um item da lista. Quando todos estiverem no carrinho, aparece “Lista completa”: informe o total e escolha pagar com vale ou com salário. A compra vai direto para Lançamentos.", href: "/lista" },
   { emoji: "🎉", title: "Tudo pronto!", body: "É só começar a lançar. Para rever este passeio, use “Ver o tour” no menu lateral ou no fim do Resumo.", href: "/" },
 ];
 

@@ -18,11 +18,9 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const [showPrice, setShowPrice] = useState(false);
-  const [finish, setFinish] = useState(false);
   const [total, setTotal] = useState("");
-  const [paidBy, setPaidBy] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
-  const [done, setDone] = useState<number | null>(null);
+  const [done, setDone] = useState<{ value: number; source: string } | null>(null);
   const [pending, start] = useTransition();
   const confirm = useConfirm();
   const input = useRef<HTMLInputElement>(null);
@@ -50,21 +48,21 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
   const toggle = (id: string) => setItems((l) => l.map((i) => (i.id === id ? { ...i, checked: !i.checked } : i)));
   const remove = (id: string) => setItems((l) => l.filter((i) => i.id !== id));
 
-  const openFinish = () => { setTotal(cartSum > 0 ? String(Math.round(cartSum * 100)) : ""); setPaidBy(meId); setMsg(null); setFinish(true); };
   const clearAll = async () => {
     const ok = await confirm({ title: "Limpar a lista?", body: "Todos os itens saem da lista. Isso não cria nenhum lançamento.", emoji: "🧹", tone: "warn", confirmLabel: "Limpar" });
     if (ok) { setItems([]); setDone(null); }
   };
 
-  const launch = () =>
+  const complete = ready && todo.length === 0 && cart.length > 0;
+  const launch = (source: "Vale" | "Salário") =>
     start(async () => {
-      const value = parseAmount(total);
+      const value = total ? parseAmount(total) : cartSum || null;
       if (!value) return setMsg("Informe o total da compra.");
-      const r = await saveTransaction({ kind: "expense", amount: value, category: "Mercado", description: "Compra do mercado", date: todayISO(), paid_by: paidBy === "casal" ? null : paidBy, emoji: "🛒" });
+      const r = await saveTransaction({ kind: "expense", amount: value, category: "Mercado", description: `Compra do mercado (${source === "Vale" ? "vale" : "salário"})`, date: todayISO(), paid_by: null, emoji: "🛒" });
       if (!r.ok) return setMsg(r.error);
-      setItems((l) => l.filter((i) => !i.checked));
-      setFinish(false);
-      setDone(value);
+      setItems([]);
+      setTotal(""); setMsg(null);
+      setDone({ value, source });
     });
 
   const row = (i: Item) => (
@@ -90,7 +88,7 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
   );
 
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-28">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-6">
       <div>
         <h1 className="display text-3xl font-extrabold md:text-4xl">Lista de compras</h1>
         <p className="mt-1 text-sm text-mute">{ready && items.length > 0 ? `${cart.length} de ${items.length} no carrinho` : "Anote o que falta e marque no mercado."}</p>
@@ -110,7 +108,7 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
 
       {done !== null && (
         <p className="rounded-2xl bg-pos/15 px-4 py-3 text-sm font-medium text-ink" role="status">
-          ✅ Compra de <b>{brl(done)}</b> lançada em <Link href="/transacoes" className="font-semibold text-cobalt underline underline-offset-2">Lançamentos</Link>.
+          ✅ Compra de <b>{brl(done.value)}</b> paga com {done.source === "Vale" ? "o vale" : "o salário"} e lançada em <Link href="/transacoes" className="font-semibold text-cobalt underline underline-offset-2">Lançamentos</Link>.
         </p>
       )}
 
@@ -141,34 +139,23 @@ export default function ShoppingList({ members, meId }: { members: Pick<Profile,
 
       {items.length > 0 && <button className="btn-ghost justify-self-center text-sm !text-neg" onClick={clearAll}>Limpar lista</button>}
 
-      {cart.length > 0 && (
-        <div className="fixed inset-x-0 bottom-[calc(4.6rem+env(safe-area-inset-bottom))] z-30 px-4 md:bottom-6 md:left-[15rem] md:px-8">
-          <button data-tour="lista-finalizar" className="btn mx-auto w-full max-w-md justify-center py-3.5 text-base shadow-[0_8px_24px_-6px_rgba(20,22,28,.5)]" onClick={openFinish}>
-            🛒 Finalizar compra ({cart.length})
-          </button>
-        </div>
-      )}
-
-      {finish && (
-        <div className="fixed inset-0 z-[65] flex items-end justify-center bg-black/50 sm:items-center sm:p-4" onClick={() => setFinish(false)}>
-          <form role="dialog" aria-modal="true" aria-label="Finalizar compra" className="sheet rise" onClick={(e) => e.stopPropagation()} onSubmit={(e) => { e.preventDefault(); launch(); }}>
-            <h2 className="display text-xl font-bold">Finalizar compra</h2>
-            <p className="mt-1 text-sm text-mute">Vira uma despesa de Mercado em Lançamentos e os itens do carrinho saem da lista.</p>
-            <label className="label mt-4">Total pago</label>
-            <MoneyInput className="input" placeholder="R$ 0,00" value={total} onChange={setTotal} autoFocus aria-label="Total pago" />
-            {cartSum > 0 && <p className="mt-1 text-xs text-mute">Soma dos preços anotados: {brl(cartSum)}. Ajuste se o total da nota for diferente.</p>}
-            <label className="label mt-3">Quem pagou</label>
-            <select className="input" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
-              <option value="casal">Casal (juntos)</option>
-              {members.map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
-            </select>
-            {msg && <p className="mt-3 rounded-lg bg-wash p-2 text-sm text-warn">{msg}</p>}
-            <div className="mt-5 flex gap-2">
-              <button type="button" className="btn-ghost" onClick={() => setFinish(false)}>Cancelar</button>
-              <button className="btn flex-1" disabled={pending}>{pending ? "Lançando…" : "Lançar despesa"}</button>
-            </div>
-          </form>
-        </div>
+      {complete && (
+        <section data-tour="lista-finalizar" className="card grid gap-3 border-2 border-pos/40 p-4">
+          <div>
+            <h2 className="text-lg font-bold">🎉 Lista completa</h2>
+            <p className="text-sm text-mute">Informe o total e escolha como pagou. A compra vai direto para Lançamentos.</p>
+          </div>
+          <div>
+            <label className="label" htmlFor="total-compra">Total pago</label>
+            <MoneyInput id="total-compra" className="input" placeholder={cartSum > 0 ? brl(cartSum) : "R$ 0,00"} value={total} onChange={setTotal} aria-label="Total pago" />
+            {cartSum > 0 && <p className="mt-1 text-xs text-mute">Soma dos preços anotados: {brl(cartSum)}. Se deixar em branco, uso esse valor.</p>}
+          </div>
+          {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn" role="alert">{msg}</p>}
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Vale")}>🍽️ Pagar com vale</button>
+            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Salário")}>💼 Pagar com salário</button>
+          </div>
+        </section>
       )}
     </div>
   );
