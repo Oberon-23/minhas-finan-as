@@ -3,6 +3,7 @@ import { useState, useTransition } from "react";
 import { saveFixedIncome } from "@/app/actions";
 import { brl } from "@/lib/format";
 import { sumExpression } from "@/lib/sum";
+import { useConfirm } from "./Confirm";
 
 type Kind = "salary" | "benefit";
 const ROWS: { kind: Kind; emoji: string; title: string; hint: string }[] = [
@@ -17,6 +18,16 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
   const [pending, start] = useTransition();
   const values: Record<Kind, number> = { salary, benefit };
   const total = sumExpression(val);
+  const confirm = useConfirm();
+
+  const clear = async (r: (typeof ROWS)[number]) => {
+    const ok = await confirm({ title: `Limpar ${r.title}?`, body: "O valor volta para R$ 0,00 e sai do Resumo. Você pode definir de novo quando quiser.", emoji: r.emoji, tone: "warn", confirmLabel: "Limpar" });
+    if (!ok) return;
+    start(async () => {
+      const res = await saveFixedIncome(r.kind, 0);
+      if (!res.ok) setMsg(res.error);
+    });
+  };
 
   const save = (kind: Kind) =>
     start(async () => {
@@ -56,10 +67,11 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
                 </div>
               </div>
             ) : (
-              <div className="-ml-3 mt-1">
+              <div className="-ml-3 mt-1 flex flex-wrap gap-1">
                 <button className="btn-ghost px-2 text-sm" onClick={() => { setVal(values[r.kind] > 0 ? String(values[r.kind]).replace(".", ",") : ""); setMsg(null); setEditing(r.kind); }}>
                   {values[r.kind] > 0 ? "Editar valor" : "Definir valor"}
                 </button>
+                {values[r.kind] > 0 && <button className="btn-ghost px-2 text-sm !text-neg" disabled={pending} onClick={() => clear(r)}>Limpar</button>}
               </div>
             )}
           </li>
