@@ -6,7 +6,7 @@ export function Dot({ name, size = 8 }: { name: string; size?: number }) {
 
 export function Avatar({ name }: { name: string }) {
   return (
-    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold text-white" style={{ background: personColor(name) }}>
+    <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-semibold text-white" style={{ background: personColor(name) }}>
       {name.charAt(0)}
     </span>
   );

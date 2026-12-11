@@ -94,15 +94,15 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <section className="rise overflow-hidden rounded-3xl bg-hero p-6 text-on-hero md:p-8">
         <p className="text-sm text-on-hero-mute">Guardado juntos</p>
-        <p className="display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-extrabold leading-none text-hero-accent md:text-7xl">{brl(saved)}</p>
+        <p className="display mt-1 text-[clamp(2.2rem,13.5vw,3.4rem)] font-bold leading-none text-hero-accent md:text-7xl">{brl(saved)}</p>
         <p className="mt-3 text-sm text-on-hero-mute">{pct.toFixed(0)}% de {brl(target)} em {goals.length} {goals.length === 1 ? "objetivo" : "objetivos"}</p>
-        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${pct}%` }} /></div>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-[width] duration-500" style={{ width: `${pct}%` }} /></div>
 
         <div className="mt-6 grid gap-6 border-t border-hero-line pt-5 md:grid-cols-2">
           <div>
             <p className="text-sm text-on-hero-mute">Neste mês</p>
             <p className="display text-2xl font-bold">{brl(month)} <span className="text-base font-medium text-on-hero-mute">de {brl(planned)}</span></p>
-            <div className="mt-2 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${monthPct}%` }} /></div>
+            <div className="mt-2 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-[width] duration-500" style={{ width: `${monthPct}%` }} /></div>
           </div>
           {members.length === 2 && totalBy > 0 && (
             <div>
@@ -137,10 +137,10 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
               <p className="-mt-1 text-sm text-mute">{forecast(g)}</p>
               <div>
                 <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-3">
-                  <span className="display text-2xl font-extrabold">{brl(g.saved)}</span>
+                  <span className="display text-2xl font-bold">{brl(g.saved)}</span>
                   <span className="text-sm text-mute">{p.toFixed(0)}% de {brl(g.target)}</span>
                 </div>
-                <div className="h-3 overflow-hidden rounded-full bg-line"><div className={`h-full rounded-full transition-all duration-500 ${done ? "bg-pos" : "bg-cobalt"}`} style={{ width: `${p}%` }} /></div>
+                <div className="h-3 overflow-hidden rounded-full bg-line"><div className={`h-full rounded-full transition-[width] duration-500 ${done ? "bg-pos" : "bg-cobalt"}`} style={{ width: `${p}%` }} /></div>
                 {members.length === 2 && g.saved > 0 && (
                   <p className="mt-2 flex flex-wrap gap-x-4 text-xs text-mute">
                     {members.map((m) => <span key={m.id} className="flex items-center gap-1.5"><Dot name={m.name} />{m.name} {brl(g.byPerson[m.id] ?? 0)}</span>)}
@@ -175,7 +175,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
               run(() => addDeposit(dep.goal.id, dep.mode === "in" ? v : -v, String(f.get("who")), String(f.get("date"))), () => setDep(null));
             }}
           >
-            <h2 className="mb-1 text-lg font-bold">{dep.mode === "in" ? "Guardar em" : "Retirar de"} {dep.goal.emoji} {dep.goal.name}</h2>
+            <h2 className="mb-1 text-lg font-semibold">{dep.mode === "in" ? "Guardar em" : "Retirar de"} {dep.goal.emoji} {dep.goal.name}</h2>
             <p className="mb-4 text-sm text-mute">Hoje tem {brl(dep.goal.saved)} guardados.</p>
             <div className="grid gap-3">
               <div><label className="label">Valor (R$)</label><MoneyInput className="input text-2xl font-bold" name="amount" autoFocus defaultValue={dep.mode === "in" && dep.goal.monthly_plan ? dep.goal.monthly_plan / 2 : null} /></div>
@@ -208,7 +208,7 @@ export default function GoalsClient({ goals, members, meId, leftover }: { goals:
               );
             }}
           >
-            <h2 className="mb-3 text-lg font-bold">{edit.id ? "Editar objetivo" : "Novo objetivo"}</h2>
+            <h2 className="mb-3 text-lg font-semibold">{edit.id ? "Editar objetivo" : "Novo objetivo"}</h2>
             <div className="grid gap-3">
               <div><label className="label">Nome</label><EmojiField defaultEmoji={edit.emoji ?? "🎯"}><CapInput className="input h-full" name="name" defaultValue={edit.name ?? ""} placeholder="Ex.: Viagem de férias" maxLength={60} required /></EmojiField></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">

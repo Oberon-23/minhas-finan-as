@@ -85,7 +85,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           <h2 className="text-xl font-bold">Contas a pagar</h2>
           <p className="text-sm text-sun-ink">{hello}</p>
         </div>
-        <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-bold text-[#14161c] transition active:scale-95">Ver todas</Link>
+        <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-semibold text-[#14161c] transition active:scale-95">Ver todas</Link>
       </div>
 
       <div className="grid gap-x-6 @2xl:grid-cols-2">
@@ -103,14 +103,14 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
           <div className="mt-1 flex items-center gap-3">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/60 text-2xl" aria-hidden>{billEmoji(next.name, next.emoji)}</span>
             <div className="min-w-0 flex-1">
-              <p className="display text-2xl font-extrabold leading-tight">{next.name}</p>
+              <p className="display text-2xl font-bold leading-tight">{next.name}</p>
               <p className="text-sm font-semibold">{next.amount ? brl(next.amount) : "valor a definir"} · dia {next.due_day}</p>
             </div>
           </div>
           <button
             onClick={() => toggle(next.id)}
             aria-pressed={on.includes(next.id)}
-            className={`hov-lift mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-bold transition active:scale-[.98] ${on.includes(next.id) ? "bg-[#14161c] text-white" : "bg-white/70 hover:bg-white"}`}
+            className={`hov-lift mt-3 flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 font-semibold transition active:scale-[.98] ${on.includes(next.id) ? "bg-[#14161c] text-white" : "bg-white/70 hover:bg-white"}`}
           >
             <Bell on={on.includes(next.id)} />
             {on.includes(next.id) ? "Vou te avisar" : "Me avise antes de vencer"}
@@ -154,7 +154,7 @@ export default function PendingBills({ rows, month }: { rows: Row[]; month: stri
                 </span>
               </span>
               {b.overdue ? (
-                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-bold text-[#14161c] transition active:scale-95">Pagar</Link>
+                <Link href={`/contas?m=${month}`} className="shrink-0 rounded-full bg-sun px-3.5 py-1.5 max-md:grid max-md:min-h-10 max-md:place-items-center text-sm font-semibold text-[#14161c] transition active:scale-95">Pagar</Link>
               ) : (
                 <button onClick={() => toggle(b.id)} aria-pressed={on.includes(b.id)} aria-label={`${on.includes(b.id) ? "Desativar" : "Ativar"} lembrete de ${b.name}`} className={`grid h-10 w-10 shrink-0 place-items-center rounded-full transition ${on.includes(b.id) ? "bg-sun text-[#14161c]" : "text-mute hover:bg-wash"}`}>
                   <Bell on={on.includes(b.id)} />

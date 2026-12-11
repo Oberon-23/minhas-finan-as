@@ -26,7 +26,7 @@ const STEPS: Step[] = [
   { emoji: "👆", title: "Movimentação do dia", body: "Toque em um dia para ver tudo o que aconteceu nele: lançamentos, contas que vencem e o que foi guardado. Toque em um lançamento para editar ou apagar, e use \"Lançar neste dia\" para adicionar. As setas passam de um dia ao outro e \"Hoje\" volta.", target: "cal-dia", href: "/calendario" },
   { emoji: "🛒", title: "Lista de compras", body: "Anote o que falta comprar e marque cada item no mercado. A lista fica guardada no seu aparelho.", tip: "Preço estimado é opcional.", target: "lista-add", href: "/lista" },
   { emoji: "🧾", title: "Finalizar a compra", body: "Use o X para tirar um item da lista. Quando todos estiverem no carrinho, aparece “Lista completa”: informe o total e escolha pagar com vale ou com salário. A compra vai direto para Lançamentos.", href: "/lista" },
-  { emoji: "🎉", title: "Tudo pronto!", body: "É só começar a lançar. Para rever este passeio, use “Ver o tour” no menu lateral ou no fim do Resumo.", href: "/" },
+  { emoji: "🎉", title: "Tudo pronto", body: "É só começar a lançar. Para rever este passeio, use “Ver o tour” no menu lateral ou no fim do Resumo.", href: "/" },
 ];
 
 type Rect = { top: number; left: number; width: number; height: number };
@@ -200,7 +200,7 @@ export default function Tour() {
           </p>
         )}
         </div>
-        <div className="mt-4 h-1.5 overflow-hidden max-sm:mt-3 max-sm:h-1 rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-all duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
+        <div className="mt-4 h-1.5 overflow-hidden max-sm:mt-3 max-sm:h-1 rounded-full bg-line" aria-hidden><div className="h-full rounded-full bg-ink transition-[width] duration-500" style={{ width: `${((i + 1) / STEPS.length) * 100}%` }} /></div>
         <div className="mt-4 flex gap-2 max-sm:mt-3">
           {i > 0 && <button className="btn-ghost" onClick={() => setI(i - 1)}>Voltar</button>}
           <button className="btn flex-1 max-sm:py-2" onClick={() => (last ? finish() : setI(i + 1))} autoFocus>

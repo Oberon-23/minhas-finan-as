@@ -39,7 +39,7 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
 
   return (
     <section data-tour="renda-fixa" className="card p-4">
-      <h2 className="text-lg font-bold">Renda fixa do mês</h2>
+      <h2 className="text-lg font-semibold">Renda fixa do mês</h2>
       <p className="text-sm text-mute">Vale para todos os meses e já entra no Resumo.</p>
       <ul className="mt-3 grid gap-2">
         {ROWS.map((r) => (
@@ -55,7 +55,7 @@ export default function FixedIncome({ salary, benefit }: { salary: number; benef
               <div className="mt-2 grid gap-2">
                 <div className="flex gap-2">
                   <input className="input min-w-0 flex-1" placeholder="3982 + 4414" value={val} onChange={(e) => setVal(e.target.value)} autoFocus aria-label={r.title} autoComplete="off" onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); save(r.kind); } }} />
-                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-bold hover:!bg-line" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
+                  <button type="button" className="btn-ghost shrink-0 !bg-surface px-4 text-lg font-semibold hover:!bg-line" aria-label="Somar outro valor" onClick={() => setVal((v) => (v.trim() && !/[+-]\s*$/.test(v) ? `${v.trim()} + ` : v))}>+</button>
                   <button type="button" className="btn-ghost shrink-0 !bg-surface px-3 text-sm font-semibold !text-neg hover:!bg-neg/15" disabled={val === ""} onClick={() => setVal("")}>Limpar</button>
                 </div>
                 <p className="text-sm text-mute">

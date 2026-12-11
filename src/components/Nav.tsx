@@ -68,7 +68,7 @@ export function Logo() {
     <span className="flex items-center gap-2.5">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img src="/logo-mark.png" alt="" width={36} height={36} className="h-9 w-9 shrink-0 rounded-xl" />
-      <span className="whitespace-nowrap font-display text-lg font-extrabold leading-none tracking-tight min-[360px]:text-xl">contas casal</span>
+      <span className="whitespace-nowrap font-display text-lg font-bold leading-none tracking-tight min-[360px]:text-xl">contas casal</span>
     </span>
   );
 }

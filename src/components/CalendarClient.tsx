@@ -69,8 +69,8 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
         <section data-tour="cal-resumo" className="grid grid-cols-3 gap-2 rounded-3xl bg-hero p-4 text-on-hero">
           {([["Entrou", brl(income), "text-hero-pos"], ["Saiu", brl(expense), "text-hero-neg"], ["Sobrou", brl(income - expense), income - expense < 0 ? "text-hero-neg" : ""]] as const).map(([k, v, c]) => (
             <div key={k} className="min-w-0">
-              <p className="text-xs font-bold">{k}</p>
-              <p className={`display whitespace-nowrap text-[15px] font-extrabold leading-tight min-[400px]:text-lg ${c}`}>{v}</p>
+              <p className="text-xs font-semibold">{k}</p>
+              <p className={`display whitespace-nowrap text-[15px] font-bold leading-tight min-[400px]:text-lg ${c}`}>{v}</p>
             </div>
           ))}
           <p className="col-span-3 mt-1 border-t border-hero-line pt-2 text-xs text-on-hero-mute">
@@ -111,13 +111,13 @@ export default function CalendarClient({ month, today, txs, bills, deposits, mem
                   className={`flex aspect-square min-w-0 flex-col items-center justify-start gap-0.5 rounded-xl border p-1 text-sm font-semibold transition md:aspect-[1/0.9] ${isSel ? "border-ink bg-ink text-surface" : isToday ? "border-cobalt/60 bg-surface hover:bg-wash" : "border-transparent hover:bg-wash"}`}
                 >
                   <span className={`grid h-6 w-6 place-items-center rounded-full text-[13px] ${isToday && !isSel ? "bg-cobalt text-white" : ""}`}>{d}</span>
-                  <span className="flex h-1.5 items-center gap-[3px]" aria-hidden>
+                  <span className="flex h-1.5 items-center gap-1" aria-hidden>
                     {hasIn && <i className="h-1.5 w-1.5 rounded-full bg-pos" />}
                     {hasOut && <i className="h-1.5 w-1.5 rounded-full bg-neg" />}
                     {hasBill && <i className={`h-1.5 w-1.5 rounded-full ${late ? "bg-warn ring-1 ring-neg" : "bg-sun"}`} />}
                     {hasDep && <i className="h-1.5 w-1.5 rounded-full bg-cobalt" />}
                   </span>
-                  {info && info.tx.length > 0 && <span className={`hidden whitespace-nowrap text-[10px] font-bold md:block ${isSel ? "text-surface" : net < 0 ? "text-neg" : "text-pos"}`}>{net < 0 ? "−" : "+"}{Math.round(Math.abs(net))}</span>}
+                  {info && info.tx.length > 0 && <span className={`hidden whitespace-nowrap text-[11px] font-semibold md:block ${isSel ? "text-surface" : net < 0 ? "text-neg" : "text-pos"}`}>{net < 0 ? "−" : "+"}{Math.round(Math.abs(net))}</span>}
                 </button>
               );
             })}

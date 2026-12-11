@@ -106,7 +106,7 @@ export default function TransactionDialog({ open, onClose, members, meId, initia
         className="sheet"
       >
         <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-bold text-ink">{initial ? "Editar lançamento" : "Novo lançamento"}</h2>
+          <h2 className="text-lg font-semibold text-ink">{initial ? "Editar lançamento" : "Novo lançamento"}</h2>
           <button type="button" className="btn-ghost" onClick={onClose}>Fechar</button>
         </div>
 

@@ -45,7 +45,7 @@ export default function InstallPrompt() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/logo-mark.png" alt="" width={44} height={44} className="h-11 w-11 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-bold leading-tight">Coloque na tela inicial</p>
+          <p className="text-sm font-semibold leading-tight">Coloque na tela inicial</p>
           <p className="text-xs leading-snug text-mute">Abre como um app, sem barra do navegador.</p>
         </div>
         <button type="button" className="btn shrink-0 px-3 py-2 text-sm" onClick={install}>Adicionar</button>
@@ -57,7 +57,7 @@ export default function InstallPrompt() {
         <div className="fixed inset-0 z-[75] flex items-end justify-center bg-black/50 sm:items-center" onClick={() => setHelp(false)}>
           <div className="sheet" onClick={(e) => e.stopPropagation()}>
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-bold">Adicionar à tela inicial</h2>
+              <h2 className="text-lg font-semibold">Adicionar à tela inicial</h2>
               <button type="button" className="btn-ghost" onClick={() => setHelp(false)}>Fechar</button>
             </div>
             {ios ? (

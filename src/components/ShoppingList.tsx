@@ -94,7 +94,7 @@ export default function ShoppingList({ initial }: { members: Pick<Profile, "id" 
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 pb-6">
       <div>
-        <h1 className="display text-3xl font-extrabold md:text-4xl">Lista de compras</h1>
+        <h1 className="display text-3xl font-bold md:text-4xl">Lista de compras</h1>
         <p className="mt-1 text-sm text-mute">{ready && items.length > 0 ? `${cart.length} de ${items.length} no carrinho` : "Anote o que falta e marque no mercado."}</p>
       </div>
 
@@ -112,7 +112,7 @@ export default function ShoppingList({ initial }: { members: Pick<Profile, "id" 
 
       {done !== null && (
         <p className="rounded-2xl bg-pos/15 px-4 py-3 text-sm font-medium text-ink" role="status">
-          ✅ Compra de <b>{brl(done.value)}</b> paga com {done.source === "Vale" ? "o vale" : "o salário"} e lançada em <Link href="/transacoes" className="font-semibold text-cobalt underline underline-offset-2">Lançamentos</Link>.
+          Compra de <b>{brl(done.value)}</b> paga com {done.source === "Vale" ? "o vale" : "o salário"} e lançada em <Link href="/transacoes" className="font-semibold text-cobalt underline underline-offset-2">Lançamentos</Link>.
         </p>
       )}
 
@@ -126,14 +126,14 @@ export default function ShoppingList({ initial }: { members: Pick<Profile, "id" 
 
       {todo.length > 0 && (
         <section>
-          <h2 className="mb-2 px-1 text-lg font-bold">Falta comprar <span className="ml-1 rounded-full bg-sun-soft px-2 py-0.5 text-sm font-semibold text-sun-ink">{todo.length}</span></h2>
+          <h2 className="mb-2 px-1 text-lg font-semibold">Falta comprar <span className="ml-1 rounded-full bg-sun-soft px-2 py-0.5 text-sm font-semibold text-sun-ink">{todo.length}</span></h2>
           <ul className="card divide-y divide-line p-0">{todo.map(row)}</ul>
         </section>
       )}
 
       {cart.length > 0 && (
         <section>
-          <h2 className="mb-2 flex items-baseline justify-between px-1 text-lg font-bold">
+          <h2 className="mb-2 flex items-baseline justify-between px-1 text-lg font-semibold">
             <span>No carrinho <span className="ml-1 rounded-full bg-pos/15 px-2 py-0.5 text-sm font-semibold text-pos">{cart.length}</span></span>
             {cartSum > 0 && <span className="text-sm font-medium text-mute">{brl(cartSum)}</span>}
           </h2>
@@ -146,7 +146,7 @@ export default function ShoppingList({ initial }: { members: Pick<Profile, "id" 
       {complete && (
         <section data-tour="lista-finalizar" className="card grid gap-3 border-2 border-pos/40 p-4">
           <div>
-            <h2 className="text-lg font-bold">🎉 Lista completa</h2>
+            <h2 className="text-lg font-semibold">Lista completa</h2>
             <p className="text-sm text-mute">Informe o total e escolha como pagou. A compra vai direto para Lançamentos.</p>
           </div>
           <div>
@@ -156,8 +156,8 @@ export default function ShoppingList({ initial }: { members: Pick<Profile, "id" 
           </div>
           {msg && <p className="rounded-lg bg-wash p-2 text-sm text-warn" role="alert">{msg}</p>}
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Vale")}>🍽️ Pagar com vale</button>
-            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Salário")}>💼 Pagar com salário</button>
+            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Vale")}>Pagar com vale</button>
+            <button type="button" className="btn justify-center py-3" disabled={pending} onClick={() => launch("Salário")}>Pagar com salário</button>
           </div>
         </section>
       )}

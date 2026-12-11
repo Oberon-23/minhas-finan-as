@@ -63,7 +63,7 @@ export default function BillsClient({
               </p>
             </div>
             <div className="text-right">
-              <p className={`font-bold ${overdue ? "text-neg" : ""}`}>{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
+              <p className={`font-semibold ${overdue ? "text-neg" : ""}`}>{bill.amount ? brl(bill.amount) : <span className="text-xs font-normal text-mute">sem valor</span>}</p>
               {applies && (
                 <span className={`text-xs font-semibold ${paid ? "text-pos" : overdue ? "text-neg" : "text-warn"}`}>
                   {paid ? "✓ Paga" : overdue ? `Venceu há ${daysLate(due)} ${daysLate(due) === 1 ? "dia" : "dias"}` : "A pagar"}
@@ -130,7 +130,7 @@ export default function BillsClient({
       </div>
       {list.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-5 text-center text-mute">
-          {kind === "to-pay" ? (late.length ? "Nada mais a vencer neste mês." : "Tudo pago por aqui. 🎉") : "Nenhuma conta paga ainda neste mês."}
+          {kind === "to-pay" ? (late.length ? "Nada mais a vencer neste mês." : "Tudo pago por aqui") : "Nenhuma conta paga ainda neste mês."}
         </p>
       ) : (
         <ul className="grid gap-2">{list.map(renderRow)}</ul>
@@ -163,8 +163,8 @@ export default function BillsClient({
       {!empty && (
         <div data-tour="contas-hero" className="rounded-3xl bg-hero p-6 text-on-hero">
           <p className="text-sm text-on-hero-mute">Já pago de {brl(total)} previstos</p>
-          <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-extrabold leading-none text-hero-accent">{brl(paidTotal)}</p>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-all duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
+          <p className="display mt-1 text-[clamp(2rem,12vw,3rem)] font-bold leading-none text-hero-accent">{brl(paidTotal)}</p>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-hero-track"><div className="h-full rounded-full bg-hero-bar transition-[width] duration-500" style={{ width: `${total ? Math.min(100, (paidTotal / total) * 100) : 0}%` }} /></div>
         </div>
       )}
 
@@ -214,7 +214,7 @@ export default function BillsClient({
             }}
             className="sheet"
           >
-            <h2 className="mb-3 text-lg font-bold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
+            <h2 className="mb-3 text-lg font-semibold text-ink">{editing.id ? "Editar conta" : "Nova conta"}</h2>
             <div className="grid gap-3">
               <div><label className="label">Nome</label><EmojiField defaultEmoji={editing.emoji ?? (editing.id ? billEmoji(editing.name ?? "") : "")}><CapInput className="input h-full" name="name" defaultValue={editing.name ?? ""} required maxLength={80} /></EmojiField></div>
               <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2">

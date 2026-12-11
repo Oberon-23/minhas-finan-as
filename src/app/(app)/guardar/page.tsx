@@ -36,7 +36,7 @@ export default async function Guardar() {
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
       <div>
-        <h1 className="font-display text-[clamp(1.75rem,9vw,2.25rem)] font-extrabold leading-none md:text-5xl">Guardar</h1>
+        <h1 className="font-display text-[clamp(1.75rem,9vw,2.25rem)] font-bold leading-none md:text-5xl">Guardar</h1>
         <p className="mt-2 text-mute">O dinheiro que vocês separam para os objetivos da casa.</p>
       </div>
       <GoalsClient leftover={Math.round(leftover)} goals={views} members={members} meId={me.id} />
